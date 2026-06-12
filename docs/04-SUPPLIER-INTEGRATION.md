@@ -1,5 +1,5 @@
 ---
-version: 2.0.0
+version: 3.0.0
 status: Draft
 last_updated: 2026-06-12
 depends_on: [README.md, 01-PRD.md, 03-ARCHITECTURE.md]
@@ -7,11 +7,11 @@ depends_on: [README.md, 01-PRD.md, 03-ARCHITECTURE.md]
 
 # 04 — Supplier Integration Spec — Asiavoy
 
-> สามส่วน: **Part A** = Adapter Contract (interface ศักดิ์สิทธิ์ที่ supply ทุกแหล่งต้อง implement) · **Part B (V2)** = Direct Supply Onboarding (โรงแรม/operator สัญญาตรง — supply หลักตาม D-12) + Supplier Engagement Checklist กลางสำหรับ supplier ภายนอกทุกราย · **Part C** = จุดยืนเรื่อง supply ทัวร์
+> สี่ส่วน: **Part A** = Adapter Contract (interface ศักดิ์สิทธิ์ที่ supply ทุกแหล่งต้อง implement) · **Part B (V2)** = Direct Supply Onboarding + Supplier Engagement Checklist กลาง · **Part C** = จุดยืนเรื่อง supply ทัวร์ · **Part D (V3)** = จุดยืน supply Transfer/ร้านอาหาร (V2 ของระบบ — D-18)
 >
 > หลักการจาก ADR-01/D-07: booking module รู้จักแค่ canonical model — **ไม่มีโค้ดส่วนไหนของระบบรู้จัก supplier รายใดเป็นการเฉพาะ** นอกจาก adapter ของรายนั้นเอง
 >
-> **V2 (2026-06-12):** Xcaliber ถูกตัดออกจาก scope (D-12) — เนื้อหาการเจรจา Xcaliber เดิมถูกแทนที่ด้วย checklist กลาง (B2 ใช้ได้กับทุกราย) + สเปก Direct Hotel Fast-Track (B1)
+> **V3 (2026-06-12):** B1 เพิ่มขั้น AI-assisted content (Listing Assistant — F-AI-04 ลดเวลางาน content ใน SOP 48 ชม.) · เพิ่ม Part D (transfer/restaurant) · A1 เพิ่ม canonical types ของ vertical ใหม่ (V2)
 
 ---
 
@@ -27,8 +27,10 @@ depends_on: [README.md, 01-PRD.md, 03-ARCHITECTURE.md]
 | `SupplierRoomType` | `externalId`, `propertyExternalId`, `name{th,en}`, `bedConfig`, `maxOccupancy{adults,children}`, `sizeSqm?`, `images[]` | |
 | `SupplierRatePlan` | `externalId`, `roomTypeExternalId`, `mealPlan` (RO/BB/HB), `refundable`, `cancellationTiers[]`, `payNow`, `inclusions[]` | `cancellationTiers` ตามโครง BR-CXL-01: `{beforeHours, refundPct}[]` |
 | `SupplierTourProduct` | `externalId`, `name{th,en}`, `destinationCode`, `durationHours`, `itinerary[]`, `includes[]/excludes[]`, `meetingPoint{name,geo,mapUrl,photo?}`, `pickupZones[]`, `paxTiers[]`, `confirmMode` (instant/on_request), `onRequestSlaHours?`, `cutoffHours`, `operatorLicenseNo` | `paxTiers`: `{tier, ageMin, ageMax, label}` (P-20) · `operatorLicenseNo` ตาม C-LIC-05 |
+| **`SupplierTransferProduct` (V3 — ใช้จริง V2)** | `externalId`, `operatorName`, `route{from{geo,name}, to{geo,name}}`, `vehicleClass`, `maxPax`, `maxBags`, `durationEstimateMin`, `confirmMode` (on_request เริ่มต้น), `onRequestSlaHours`, `cancellationTiers[]`, `operatorTransportLicenseNo`, `insuranceRef` | license ตาม **C-TRN-01** — บังคับก่อนขึ้นระบบ (D-18) |
+| **`SupplierRestaurantProduct` (V3 — ใช้จริง V2)** | `externalId`, `name{th,en}`, `geo`, `destinationCode`, `cuisineCodes[]`, `sessions[]` (pattern เดียวกับ tour: วันที่+รอบ+ความจุ+cutoff), `voucherType` (table/dining_voucher), `menuHighlights[]`, `dietAttributes[]` (halal/vegetarian/... — AP-7), `cancellationTiers[]` | Session/allotment ภายใน — instant confirm |
 | `Availability` | `date`, `unitsLeft?`, `status` (open/closed/stop_sell) | `unitsLeft` ใส่เมื่อ supplier บอกจริงเท่านั้น (BR-ALT-04) |
-| `NetPrice` | `amountSatang`, `currency`, `inclusions` (ภาษีฝั่ง supplier รวมหรือยัง), `validUntil?` | currency อาจไม่ใช่ THB (supplier ต่างชาติ) — แปลงที่ pricing module พร้อม snapshot rate |
+| `NetPrice` | `amountSatang`, `currency`, `inclusions`, `validUntil?` | แปลงที่ pricing module พร้อม snapshot rate |
 | `QuoteResult` | `supplierQuoteRef?`, `netPrice`, `availability: confirmed`, `cancellationTiers[]`, `expiresAt`, `priceChanged: boolean`, `previousNetPrice?` | หัวใจ F-CORE-06 |
 | `ConfirmResult` | `supplierBookingRef`, `status` (confirmed/pending/failed), `confirmedAt?`, `hotelConfirmationNo?`, `raw` | `hotelConfirmationNo` = เลขที่ลูกค้าใช้อ้างกับโรงแรม (P-15) |
 | `CancellationQuote` | `refundableSatang`, `feeSatang`, `deadlineTier`, `validUntil` | คำนวณจาก tier ณ เวลาเรียก |
@@ -43,15 +45,24 @@ interface SupplierAdapter {
   // -- Content & discovery (batch/sync ได้ ไม่อยู่บน hot path) --
   listProperties(cursor?: string): Promise<Page<SupplierProperty>>;
   listTourProducts(cursor?: string): Promise<Page<SupplierTourProduct>>;
-  getContent(refs: ExternalRef[]): Promise<(SupplierProperty | SupplierTourProduct)[]>;
+  // V3 (เปิดใช้ V2 ของระบบ — optional ตาม capability `verticals`):
+  listTransferProducts?(cursor?: string): Promise<Page<SupplierTransferProduct>>;
+  listRestaurantProducts?(cursor?: string): Promise<Page<SupplierRestaurantProduct>>;
+  getContent(refs: ExternalRef[]): Promise<(SupplierProperty | SupplierTourProduct
+    | SupplierTransferProduct | SupplierRestaurantProduct)[]>;
 
   // -- Availability & pricing (hot path — timeout budget A4) --
   searchHotelAvail(q: { propertyIds?: string[]; destinationCode?: string;
     checkIn: ISODate; checkOut: ISODate; rooms: OccupancyReq[] }): Promise<HotelAvailResult[]>;
   searchTourAvail(q: { productIds?: string[]; destinationCode?: string;
     dateFrom: ISODate; dateTo: ISODate; pax: PaxCount }): Promise<TourAvailResult[]>;
+  // V3: transfer = quote ตาม route+เวลา · restaurant = session availability (pattern tour)
+  searchTransferAvail?(q: { productIds?: string[]; route?: GeoPair;
+    at: ISODateTime; pax: PaxCount }): Promise<TransferAvailResult[]>;
+  searchRestaurantAvail?(q: { productIds?: string[]; destinationCode?: string;
+    date: ISODate; pax: PaxCount }): Promise<RestaurantAvailResult[]>;
 
-  // -- Booking funnel --
+  // -- Booking funnel (เหมือนเดิมทุก vertical — canonical) --
   createQuote(req: { items: QuoteItem[] }): Promise<QuoteResult>;          // = revalidation สด
   createHold?(req: { quoteRef: string }): Promise<{ holdRef: string; expiresAt: ISODateTime }>;
   confirmBooking(req: {
@@ -61,7 +72,7 @@ interface SupplierAdapter {
     specialRequests?: string;
     contact: { phone: string; email: string };
   }): Promise<ConfirmResult>;
-  getBookingStatus(supplierBookingRef: string): Promise<BookingStatusResult>; // ใช้โดย watchdog + on-request polling
+  getBookingStatus(supplierBookingRef: string): Promise<BookingStatusResult>;
   getCancellationQuote(supplierBookingRef: string): Promise<CancellationQuote>;
   cancelBooking(req: { idempotencyKey: string; supplierBookingRef: string;
     reason?: string }): Promise<{ status: 'cancelled' | 'pending' | 'failed' }>;
@@ -71,23 +82,23 @@ interface SupplierAdapter {
 ```
 
 **สัญญาเชิงพฤติกรรม (ทุก adapter ต้องรักษา):**
-1. `createQuote` คือการเช็คสด — ผลต้องสะท้อนราคา/ห้องว่าง ณ วินาทีนั้น ห้ามตอบจาก cache ภายใน adapter
-2. `confirmBooking` ด้วย `idempotencyKey` เดิม = ผลเดิม (ห้ามจองซ้ำ) — ถ้า supplier ไม่มี idempotency ฝั่งเขา adapter ต้อง dedupe เองผ่านตาราง `supplier_requests`
-3. ทุก operation โยน `SupplierError` ตาม taxonomy A4 เท่านั้น — ห้าม throw error ดิบ
-4. ทุก request/response ดิบ log ลง `supplier_requests` (JSONB) — debug ได้โดยไม่ต้องเดา
+1. `createQuote` คือการเช็คสด — ห้ามตอบจาก cache ภายใน adapter
+2. `confirmBooking` ด้วย `idempotencyKey` เดิม = ผลเดิม (ห้ามจองซ้ำ)
+3. ทุก operation โยน `SupplierError` ตาม taxonomy A4 เท่านั้น
+4. ทุก request/response ดิบ log ลง `supplier_requests` (JSONB)
 
 ## A3. Capability Flags
 
 | Flag | ความหมาย | ผลต่อ booking flow |
 |------|-----------|---------------------|
-| `verticals: ('hotel'\|'tour')[]` | ขายอะไรได้ | กำหนด module ที่เรียกใช้ |
-| `liveAvailability: boolean` | เช็คห้องว่างสดได้ | false = ใช้ availability sync รายวัน + เสี่ยง sold-out สูงขึ้น (F-CORE-17 รับ) |
-| `supportsHold: boolean` (+`holdMinutes`) | ล็อกห้องก่อนจ่ายได้ | true = hold ระหว่าง checkout (BR-ALT-03) · false = ข้าม ไป confirm เลย |
-| `instantConfirm: boolean` | ยืนยันได้ทันที | false = on-request flow (F-TUR-04) + SLA watchdog |
-| `supportsWebhooks: boolean` | push สถานะ/availability | false = poll `getBookingStatus` ตาม schedule |
-| `cancellationViaApi: boolean` | ยกเลิกผ่าน API ได้ | false = สร้าง ops task ใน F-ADM-03 แทน (manual) |
-| `ratesAreNet: boolean` | ราคาเป็น Net Rate | false (commissionable) = pricing module คิด markup จากส่วนลด commission แทน (A-01) |
-| `contentLanguages: string[]` | ภาษา content ที่มี | ขาด th หรือ en → เข้าคิวแปล F-ADM-06 |
+| `verticals: ('hotel'\|'tour'\|'transfer'\|'dining')[]` | ขายอะไรได้ (V3 ขยาย enum) | กำหนด module ที่เรียกใช้ |
+| `liveAvailability: boolean` | เช็คห้องว่างสดได้ | false = sync รายวัน + เสี่ยง sold-out สูงขึ้น |
+| `supportsHold: boolean` (+`holdMinutes`) | ล็อกห้องก่อนจ่ายได้ | true = hold ระหว่าง checkout (BR-ALT-03) |
+| `instantConfirm: boolean` | ยืนยันได้ทันที | false = on-request flow + SLA watchdog |
+| `supportsWebhooks: boolean` | push สถานะ/availability | false = poll ตาม schedule |
+| `cancellationViaApi: boolean` | ยกเลิกผ่าน API ได้ | false = ops task ใน F-ADM-03 |
+| `ratesAreNet: boolean` | ราคาเป็น Net Rate | false = pricing คิด markup จากส่วนลด commission แทน |
+| `contentLanguages: string[]` | ภาษา content ที่มี | ขาด th/en → คิวแปล F-ADM-06 |
 | `maxLeadDays`, `maxLOS` | จองล่วงหน้า/พักได้สูงสุด | validate ที่ search form |
 
 ## A4. Error Taxonomy + Timeout/Retry Budget
@@ -99,13 +110,13 @@ interface SupplierAdapter {
 | `SOLD_OUT` | ห้อง/รอบหมด | ❌ | Sold-out recovery (F-CORE-17) |
 | `PRICE_CHANGED` | ราคา quote ≠ ตอนค้น | ❌ | Consent screen (F-CORE-06) |
 | `RATE_NOT_AVAILABLE` | rate plan หาย/ปิดขาย | ❌ | เสนอ rate อื่นของห้องเดิม |
-| `INVALID_REQUEST` | payload ผิด (บั๊กเรา) | ❌ | 500 + Sentry — ห้ามโทษลูกค้า |
-| `SUPPLIER_TIMEOUT` | เกิน timeout budget | ✅ (idempotent ops) | retry ตาม budget → degrade |
-| `SUPPLIER_ERROR` | 5xx/พังฝั่งโน้น | ✅ | เหมือน timeout + นับเข้า circuit breaker |
-| `SUPPLIER_MAINTENANCE` | ปิดปรับปรุงประกาศ | ❌ | ตัดออกจากผลค้นหาชั่วคราว + ป้าย cache |
+| `INVALID_REQUEST` | payload ผิด (บั๊กเรา) | ❌ | 500 + Sentry |
+| `SUPPLIER_TIMEOUT` | เกิน timeout budget | ✅ (idempotent ops) | retry → degrade |
+| `SUPPLIER_ERROR` | 5xx/พังฝั่งโน้น | ✅ | เหมือน timeout + circuit breaker |
+| `SUPPLIER_MAINTENANCE` | ปิดปรับปรุงประกาศ | ❌ | ตัดออกจากผลค้นหาชั่วคราว |
 | `DUPLICATE_REQUEST` | idempotency key ชน payload ต่าง | ❌ | บั๊กเรา — alert ทันที |
 | `CANCELLATION_NOT_ALLOWED` | เกินเงื่อนไข | ❌ | แสดงเงื่อนไข + เส้นทาง F-ADM-04 |
-| `AUTH_FAILED` | credentials หมดอายุ | ❌ | circuit เปิด + alert P0 (ทั้ง supplier ใช้ไม่ได้) |
+| `AUTH_FAILED` | credentials หมดอายุ | ❌ | circuit เปิด + alert P0 |
 | `RATE_LIMITED` | โดนจำกัดโควต้าเรียก | ✅ backoff | ลด fan-out + เพิ่ม cache TTL ชั่วคราว |
 
 **Budget ต่อ operation (เริ่มต้น — tune จากข้อมูลจริง):**
@@ -115,53 +126,53 @@ interface SupplierAdapter {
 | searchAvail | 5s | 1 (ทันที) | ✓ |
 | getContent / list* | 15s | 2 | ✓ |
 | createQuote | 8s | 1 | ✓ (อ่านสด) |
-| createHold | 10s | 0 — ถ้าพังถือว่าไม่มี hold ไปต่อแบบ no-hold | ✗ |
-| **confirmBooking** | **30s** | **3 (5s/30s/120s — ผ่าน BullMQ)** | **✓ ด้วย key** |
+| createHold | 10s | 0 — พังถือว่าไม่มี hold | ✗ |
+| **confirmBooking** | **30s** | **3 (5s/30s/120s — BullMQ)** | **✓ ด้วย key** |
 | getBookingStatus | 10s | 3 | ✓ |
 | cancelBooking | 30s | 3 | ✓ ด้วย key |
 
 ## A5. Content & Availability Sync
 
-- **Static content** (โรงแรม/ทัวร์/รูป/นโยบาย): sync รายคืน (`listProperties` + `listTourProducts` ทั้งชุด, upsert ตาม `externalId`) → diff → invalidate CDN + reindex Meilisearch · content ที่ขาด th/en เข้าคิวแปล
-- **Availability**: ถ้า `liveAvailability` → ไม่ sync, เช็คสดตอน search/quote ตาม cache policy ADR-02 · ถ้าไม่ → sync calendar รายวัน + ติดป้ายความสดของข้อมูลใน UI
-- **Webhook** (เมื่อมี): availability change → invalidate cache ตรงเป้า · booking status change → จับเข้า state machine ทันที (เร็วกว่า polling)
-- Property ที่หายไปจาก feed: soft-delete (หยุดขาย เก็บประวัติ booking) — ห้าม hard delete
+- **Static content**: sync รายคืน (upsert ตาม `externalId`) → diff → invalidate CDN + reindex Meilisearch · content ที่ขาด th/en เข้าคิวแปล
+- **Availability**: `liveAvailability` → เช็คสดตาม ADR-02 · ไม่ใช่ → sync รายวัน + ป้ายความสด
+- **Webhook** (เมื่อมี): availability change → invalidate ตรงเป้า · booking status → state machine ทันที
+- Property ที่หายจาก feed: soft-delete — ห้าม hard delete
 
 ## A6. Mock Supplier Adapter (implement ตัวแรก — บังคับ)
 
-**เหตุ:** supply ภายนอกยังไม่มีใน MVP (D-12 — supply จริงคือ DirectInventoryAdapter) — Mock คือเครื่องมือทดสอบ failure scenarios ที่ DirectInventory ทำให้เกิดไม่ได้ (timeout, supplier ล่ม, ราคา drift จากระบบภายนอก) ใช้ใน staging + e2e ถาวร แม้มี supplier ภายนอกจริงแล้ว
+**เหตุ:** supply ภายนอกยังไม่มีใน MVP — Mock คือเครื่องมือทดสอบ failure scenarios ที่ DirectInventory ทำให้เกิดไม่ได้ ใช้ใน staging + e2e ถาวร
 
-- **Dataset กำหนดตายตัว (seed คงที่):** โรงแรม ~25 แห่ง (ภูเก็ต 10, เชียงใหม่ 8, กทม./พัทยา 7 — คละดาว/ราคา/นโยบาย) + ทัวร์ ~15 โปรแกรม (เกาะ/เดินป่า/city tour — คละ instant/on-request, pax tiers) — ราคาผันตามวัน (สูตร deterministic จากวันที่) เพื่อทดสอบ season markup
+- **Dataset กำหนดตายตัว:** โรงแรม ~25 แห่ง + ทัวร์ ~15 โปรแกรม (คละ instant/on-request, pax tiers) — ราคาผันตามวัน (สูตร deterministic) · **V3 (V2 ระบบ): + transfer ~5 routes + ร้านอาหาร ~8 แห่ง สำหรับทดสอบ Trip Plan หลาย vertical**
 - **Fault injection ผ่าน external ID พิเศษ:**
 
 | ID | พฤติกรรม | ใช้ทดสอบ |
 |----|-----------|-----------|
 | `MOCK-TIMEOUT` | ทุก op ค้างเกิน timeout | budget + circuit breaker |
-| `MOCK-SLOW` | ตอบช้า 4-7s สุ่ม (ใน budget) | skeleton UX (NFR-02) |
-| `MOCK-PRICE-DRIFT` | quote คืนราคา +10% จากที่ค้น | F-CORE-06 consent screen |
-| `MOCK-SOLDOUT-ON-QUOTE` | ค้นเจอ แต่ quote = SOLD_OUT | sold-out recovery |
-| `MOCK-FAIL-CONFIRM-2X` | confirm พัง 2 ครั้งแรก สำเร็จครั้ง 3 | retry/backoff + idempotency |
-| `MOCK-FAIL-CONFIRM-ALWAYS` | confirm พังตลอด | saga → OPS_REVIEW → auto-refund ครบวง |
-| `MOCK-ONREQ-{n}H` | on-request ยืนยันหลัง n ชม. (0 = ไม่ยืนยันเลย) | F-TUR-04 SLA watchdog |
+| `MOCK-SLOW` | ตอบช้า 4-7s สุ่ม | skeleton UX (NFR-02) |
+| `MOCK-PRICE-DRIFT` | quote คืนราคา +10% | F-CORE-06 consent |
+| `MOCK-SOLDOUT-ON-QUOTE` | ค้นเจอ แต่ quote = SOLD_OUT | sold-out recovery + **Trip Plan partial sold-out (BR-TRP-02)** |
+| `MOCK-FAIL-CONFIRM-2X` | confirm พัง 2 ครั้งแรก | retry/backoff + idempotency |
+| `MOCK-FAIL-CONFIRM-ALWAYS` | confirm พังตลอด | saga → OPS_REVIEW → auto-refund + **Trip Plan partial refund (BR-TRP-03)** |
+| `MOCK-ONREQ-{n}H` | on-request ยืนยันหลัง n ชม. | SLA watchdog |
 | `MOCK-CANCEL-FAIL` | cancelBooking พัง | BR-CXL-05 ops path |
 
-- ENV `MOCK_GLOBAL_LATENCY_MS`, `MOCK_ERROR_RATE` สำหรับ chaos เบาๆ ทั้ง adapter
-- Mock ต้องผ่าน conformance checklist A7 ครบ 100% — เป็น reference implementation
+- ENV `MOCK_GLOBAL_LATENCY_MS`, `MOCK_ERROR_RATE` สำหรับ chaos เบาๆ
+- Mock ต้องผ่าน conformance A7 ครบ 100% — เป็น reference implementation
 
 ## A7. Adapter Conformance Checklist (ทุก adapter ใหม่ต้องผ่านก่อนขึ้น prod)
 
-1. ☐ Quote สดเสมอ (พิสูจน์: เปลี่ยนราคาฝั่ง supplier sandbox แล้ว quote เห็นทันที)
-2. ☐ Confirm ด้วย key เดิมซ้ำ 3 ครั้ง = booking เดียว ผลเดิม
-3. ☐ Confirm timeout แล้ว retry → ไม่เกิด booking ซ้ำ (เช็คผ่าน getBookingStatus)
-4. ☐ ทุก error ออกเป็น taxonomy code ถูกตัว (ทดสอบครบทุก code ที่ supplier ทำให้เกิดได้)
+1. ☐ Quote สดเสมอ
+2. ☐ Confirm ด้วย key เดิมซ้ำ 3 ครั้ง = booking เดียว
+3. ☐ Confirm timeout แล้ว retry → ไม่เกิด booking ซ้ำ
+4. ☐ ทุก error ออกเป็น taxonomy code ถูกตัว
 5. ☐ Cancellation tiers แปลงถูก (เทียบ render ภาษาคนกับเอกสาร supplier)
-6. ☐ ชื่อโรมัน + special requests ไปถึง supplier ครบ (เช็คใน extranet/sandbox ฝั่งโน้น)
+6. ☐ ชื่อโรมัน + special requests ไปถึง supplier ครบ
 7. ☐ `hotelConfirmationNo` ได้ค่าจริงและโชว์บน voucher
-8. ☐ Timezone ของ property ถูก (deadline ยกเลิกตรงกับเวลาท้องถิ่น)
+8. ☐ Timezone ของ property ถูก
 9. ☐ Raw payload ลง `supplier_requests` ทุก call
-10. ☐ Circuit breaker เปิด/ปิดถูกตาม error rate + แสดงใน F-ADM-02
-11. ☐ Content sync รายคืน idempotent (รันซ้ำไม่ duplicate)
-12. ☐ Load: 50 quote พร้อมกันไม่เกิน budget + ไม่ชน rate limit ฝั่ง supplier
+10. ☐ Circuit breaker เปิด/ปิดถูกตาม error rate
+11. ☐ Content sync รายคืน idempotent
+12. ☐ Load: 50 quote พร้อมกันไม่เกิน budget
 
 ---
 
@@ -169,68 +180,64 @@ interface SupplierAdapter {
 
 ## B1. Direct Hotel/Operator Fast-Track Onboarding ("ขึ้นระบบใน 48 ชม.")
 
-**Supply หลักของ Asiavoy (D-12):** สัญญาตรงกับโรงแรม/operator — เป้านำร่อง 20 โรงแรม + 10 ทัวร์ ใน 3 จังหวัด (OQ-11, A-02) · จุดขายกับ supplier: **take rate ต่ำกว่า OTA เจ้าตลาด (8–15% vs 15–25%) + ไม่บังคับ rate parity + เข้าถึงนักท่องเที่ยวหลายภาษา + จ่ายตรงเวลา**
+**Supply หลักของ Asiavoy (D-12):** สัญญาตรงกับโรงแรม/operator — เป้านำร่อง 20 โรงแรม + 10 ทัวร์ ใน 3 จังหวัด (OQ-11, A-02) · จุดขายกับ supplier: **take rate ต่ำกว่า OTA เจ้าตลาด (8–15% vs 15–25%) + ไม่บังคับ rate parity + เข้าถึงนักท่องเที่ยวหลายภาษา + จ่ายตรงเวลา + (V3) เครื่องมือ AI ช่วยขาย (Listing Assistant + Voy ตอบลูกค้าหลายภาษาแทนโรงแรม)**
 
 **SOP 48 ชั่วโมง (วัดเป็น M-15):**
 
 | ขั้น | งาน | ใคร | เวลา |
 |------|------|------|------|
-| 1 | BD ปิดดีล: เงื่อนไข net rate, ประเภทห้อง/ทัวร์ที่ขาย, นโยบายยกเลิก, เครดิตเทอม — ใช้สัญญามาตรฐาน (template เดียว แก้เฉพาะตาราง rate) | BD | วันที่ 0 |
-| 2 | เก็บข้อมูล: รูป (มาตรฐานขั้นต่ำ 10 รูป/property), ข้อมูลห้อง/รอบ, สิ่งอำนวยความสะดวก, นโยบาย, ชื่อ-เลขใบอนุญาต (operator — C-LIC-05), ข้อมูลธนาคารสำหรับ settlement | BD + supplier | วันที่ 0–1 |
-| 3 | Key เข้าระบบผ่าน F-ADM-07 (โครงสร้าง canonical ตาม Part A1 — บังคับครบทุก field ที่ UI ต้องใช้) | ทีม content | วันที่ 1 |
-| 4 | QA: ตรวจราคา/นโยบาย render ถูกทุกภาษาที่เปิด, ทดสอบจองจริง 1 รายการ (test booking + ยกเลิก), เช็คเบอร์ติดต่อโรงแรมรับสายจริง | ทีม ops | วันที่ 2 |
-| 5 | เปิดขาย + ส่ง welcome kit ให้ supplier (วิธีรับ booking, ช่องทางติดต่อ ops, กำหนดการเชิญเข้า Extranet-lite) | ops | วันที่ 2 |
+| 1 | BD ปิดดีล: เงื่อนไข net rate, ประเภทห้อง/ทัวร์, นโยบายยกเลิก, เครดิตเทอม — สัญญามาตรฐาน | BD | วันที่ 0 |
+| 2 | เก็บข้อมูล: รูป (≥ 10 รูป/property), ข้อมูลห้อง/รอบ, facility, นโยบาย, เลขใบอนุญาต (operator — C-LIC-05), ข้อมูลธนาคาร | BD + supplier | วันที่ 0–1 |
+| 3 | Key เข้าระบบผ่าน F-ADM-07 (โครงสร้าง canonical ตาม A1) — **V3: Listing Assistant (F-AI-04) gen draft คำบรรยายทุกภาษาที่เปิดจาก structured facts + รูป → ทีม content ตรวจ/แก้ → คิว review F-ADM-06 (C-AI-05)** — เวลางานเขียน content ลดจากชั่วโมงเหลือนาที | ทีม content (+AI) | วันที่ 1 |
+| 4 | QA: ตรวจราคา/นโยบาย render ถูกทุกภาษา, test booking + ยกเลิก, เช็คเบอร์โรงแรมรับสายจริง · **V3: เช็คว่า Voy ตอบคำถามนโยบายของ property นี้ตรงกับข้อมูลที่ key (sample 5 คำถาม)** | ทีม ops | วันที่ 2 |
+| 5 | เปิดขาย + welcome kit (วิธีรับ booking, ช่องทาง ops, กำหนดการเชิญเข้า Extranet-lite) | ops | วันที่ 2 |
 
-**หลัง V1:** supplier ที่ active ได้รับเชิญเข้า **Extranet-lite (F-EXT)** — แก้ราคา/ห้องว่าง/ปิดขายเอง → ความสดของข้อมูลไม่พึ่งทีมเรา (แก้ความเสี่ยง A-01) · ทุก product ของ direct supply ถูกอ่านผ่าน `DirectInventoryAdapter` (Part C สถาปัตยกรรม) — booking module ไม่รู้ความต่างจาก supplier ภายนอก
+**หลัง V1:** supplier ที่ active ได้รับเชิญเข้า **Extranet-lite (F-EXT)** — แก้ราคา/ห้องว่าง/ปิดขายเอง + **ใช้ Listing Assistant เองผ่าน F-EXT-05** (persona คุณนิด) · ทุก product อ่านผ่าน `DirectInventoryAdapter`
 
 <details><summary>📜 บันทึกประวัติศาสตร์: Xcaliber (ตัดออกจาก scope — D-12, 2026-06-12)</summary>
 
-V1 ของเอกสารนี้วาง Xcaliber (The Direct Booking Company — SaaS โรงแรม 1,000+ แห่ง) เป็น supplier candidate หลัก แต่ brochure 25 หน้าที่ได้รับไม่มีเนื้อหา distribution API สำหรับ OTA เลย (โมเดลธุรกิจของเขาคือช่วยโรงแรม*ลด*การพึ่ง OTA) และดีลไม่มีความคืบหน้า — จึงตัดออกเพื่อกันความสับสน · ถ้าดีลฟื้นในอนาคต: ใช้ B2 checklist ประเมินเหมือน supplier ภายนอกรายอื่นทุกประการ ไฟล์ `Xcaliber_2026.pdf` เก็บไว้ที่ root เป็นข้อมูลอ้างอิง
+V1 ของเอกสารนี้วาง Xcaliber (The Direct Booking Company) เป็น supplier candidate หลัก แต่ brochure 25 หน้าไม่มีเนื้อหา distribution API สำหรับ OTA และดีลไม่มีความคืบหน้า — จึงตัดออก · ถ้าดีลฟื้น: ใช้ B2 checklist ประเมินเหมือน supplier ภายนอกรายอื่น ไฟล์ `Xcaliber_2026.pdf` เก็บไว้ที่ root เป็นข้อมูลอ้างอิง
 
 </details>
 
-## B2. Supplier Engagement Checklist (ใช้กับ supplier ภายนอก**ทุกราย** — bedbank, channel manager, aggregator)
+## B2. Supplier Engagement Checklist (ใช้กับ supplier ภายนอก**ทุกราย**)
 
 **Technical**
-- [ ] มี Distribution/Affiliate API สำหรับดึง availability + จองไหม? สถานะ: production / beta / ต้องสร้างใหม่?
+- [ ] มี Distribution API สำหรับดึง availability + จองไหม? สถานะ: production / beta / ต้องสร้างใหม่?
 - [ ] เอกสาร API + Postman collection / OpenAPI spec?
-- [ ] Sandbox + โรงแรมทดสอบ + test credentials?
-- [ ] Auth แบบไหน (API key / OAuth)? Rate limits?
-- [ ] เช็คห้องว่าง real-time ได้ไหม หรือ batch/cache เท่านั้น? (capability: `liveAvailability`)
-- [ ] รองรับ hold ก่อนจ่ายไหม? นานเท่าไร? (capability: `supportsHold`)
-- [ ] Confirm เป็น instant หรือมี on-request? (capability: `instantConfirm`)
-- [ ] Webhook แจ้งสถานะ booking / availability change? (capability: `supportsWebhooks`)
+- [ ] Sandbox + test credentials?
+- [ ] Auth แบบไหน? Rate limits?
+- [ ] เช็คห้องว่าง real-time ได้ไหม? (capability: `liveAvailability`)
+- [ ] รองรับ hold ก่อนจ่ายไหม? (capability: `supportsHold`)
+- [ ] Confirm เป็น instant หรือ on-request? (capability: `instantConfirm`)
+- [ ] Webhook แจ้งสถานะ? (capability: `supportsWebhooks`)
 - [ ] ยกเลิกผ่าน API ได้ไหม? (capability: `cancellationViaApi`)
-- [ ] SLA uptime + ช่องทาง escalate ตอน API ล่ม?
+- [ ] SLA uptime + ช่องทาง escalate?
 
 **Commercial**
-- [ ] โมเดลราคา: **Net rate ให้เรา markup เอง** หรือ commission บนราคาขาย? (กระทบ `ratesAreNet` + OQ-05)
-- [ ] เงื่อนไขชำระ: prepay / credit line / วางมัดจำ? รอบ settlement?
-- [ ] Rate parity: ห้ามขายต่ำกว่าราคา direct ของโรงแรมไหม? (→ BR-MKP-04)
-- [ ] Allotment เฉพาะของเราได้ไหม หรือ free-sale อย่างเดียว?
-- [ ] โรงแรมเลือก opt-in เข้าช่องทางเราเป็นรายแห่ง หรือเปิดทั้ง network?
-- [ ] ค่าธรรมเนียม integration / minimum volume commitment?
+- [ ] โมเดลราคา: Net rate หรือ commission? (กระทบ `ratesAreNet` + OQ-05)
+- [ ] เงื่อนไขชำระ: prepay / credit line? รอบ settlement?
+- [ ] Rate parity บังคับไหม? (→ BR-MKP-04)
+- [ ] Allotment เฉพาะของเราได้ไหม?
+- [ ] โรงแรม opt-in รายแห่ง หรือเปิดทั้ง network?
+- [ ] ค่าธรรมเนียม integration / minimum volume?
 
 **Content & Legal**
-- [ ] License รูป/คำบรรยายโรงแรม ใช้บนแพลตฟอร์ม+โฆษณาเราได้? มีทั้ง TH/EN?
-- [ ] PDPA: Data Processing Agreement สำหรับข้อมูลผู้เข้าพักที่เราส่งให้ (C-PDPA-05)
-- [ ] ใครรับผิดชอบกรณี overbooking/relocation? มาตรฐานชดเชย?
-- [ ] กระบวนการแก้ไข booking (เปลี่ยนวัน/ชื่อ) ทำผ่านไหน?
-
-**คำถามปิดดีล (เมื่อคุยกับ supplier ภายนอกราย ใหม่):** API พร้อมแค่ไหน (production/beta)? เริ่ม pilot โรงแรมจำนวนจำกัดก่อนได้ไหม? เงื่อนไข volume commitment ต่อรองได้เมื่อเราพิสูจน์ demand แล้วหรือไม่?
+- [ ] License รูป/คำบรรยาย ใช้บนแพลตฟอร์ม+โฆษณาเราได้? มี TH/EN?
+- [ ] PDPA: DPA สำหรับข้อมูลผู้เข้าพัก (C-PDPA-05)
+- [ ] ใครรับผิดชอบ overbooking/relocation?
+- [ ] กระบวนการแก้ไข booking ทำผ่านไหน?
 
 ## B3. ทางเลือก Supply เสริม (เมื่อ demand โตเกิน direct contract — V1+)
 
-> V2 กลับลำดับจากเดิม: **direct contract คือ supply หลัก ไม่ใช่ fallback** (D-12) — ตารางนี้คือทางเลือก "เติมความกว้าง" เมื่อลูกค้าค้นหาแล้วไม่เจอของใน inventory เรา
-
 | ทางเลือก | รูปแบบ | ข้อดี/ข้อเสีย |
 |-----------|--------|----------------|
-| **Direct contract + Extranet-lite (หลัก — ทำอยู่แล้ว)** | โรงแรม/operator key ผ่าน F-ADM-07 → จัดการเองผ่าน F-EXT | ✓ ไม่พึ่งใคร, margin ดีสุด, ความสัมพันธ์เป็น asset · ✗ scale ด้วย BD — Extranet-lite ช่วยให้ marginal cost ต่อแห่งต่ำลงเรื่อยๆ |
-| Bedbank สากล (Hotelbeds-class) | API มาตรฐานอุตสาหกรรม, net rate | ✓ เติม inventory เร็วเป็นพันแห่ง · ✗ แข่งราคายาก (ทุก OTA เข้าถึงได้), volume commit — ใช้เป็น filler เฉพาะ destination ที่ direct ยังบาง |
-| Channel manager ecosystem (SiteMinder-class) | ต่อผ่าน distribution program | ✓ เข้าถึงโรงแรมอิสระจำนวนมากผ่าน integration เดียว · ✗ ต้องผ่านการ approve ต่อราย + คุณภาพ content แกว่ง |
-| Bedbank ภูมิภาค SEA | คล้าย bedbank แต่ rate ไทยลึกกว่า | ✓ ราคาแข่งได้ในไทย · ✗ คุณภาพ API แกว่ง — ใช้ conformance A7 คัด |
+| **Direct contract + Extranet-lite (หลัก)** | key ผ่าน F-ADM-07 → จัดการเองผ่าน F-EXT | ✓ ไม่พึ่งใคร, margin ดีสุด · ✗ scale ด้วย BD — Extranet-lite + AI ช่วยลด marginal cost |
+| Bedbank สากล | API มาตรฐาน, net rate | ✓ เติม inventory เร็ว · ✗ แข่งราคายาก — ใช้เป็น filler |
+| Channel manager ecosystem | ต่อผ่าน distribution program | ✓ เข้าถึงโรงแรมอิสระมาก · ✗ approve ต่อราย + content แกว่ง |
+| Bedbank ภูมิภาค SEA | rate ไทยลึกกว่า | ✓ ราคาแข่งได้ · ✗ คุณภาพ API แกว่ง — conformance A7 คัด |
 
-**กลยุทธ์ V2:** DirectInventoryAdapter (supply จริง) + Mock (test) ใน MVP → V1: ประเมิน supplier ภายนอกรายแรกด้วย B2 checklist เมื่อ demand เริ่มชนเพดาน inventory — **ทุกราย ต้องผ่าน conformance A7 ก่อนขึ้น prod ไม่มีข้อยกเว้น**
+**กลยุทธ์:** DirectInventoryAdapter + Mock ใน MVP → V1 ประเมิน supplier ภายนอกรายแรกเมื่อ demand ชนเพดาน — ทุกรายผ่าน A7 ก่อน prod ไม่มีข้อยกเว้น
 
 ---
 
@@ -238,16 +245,42 @@ V1 ของเอกสารนี้วาง Xcaliber (The Direct Booking Co
 
 **ตัวเลือกที่ประเมิน:**
 
-| | A. Direct contract + จัดการเองใน admin | B. Tour aggregator API (GlobalTix/BeMyGuest-class) | C. Hybrid |
+| | A. Direct contract + จัดการเองใน admin | B. Tour aggregator API | C. Hybrid |
 |---|---|---|---|
-| Time to market | ✓ เร็วสุด (F-ADM-07 คือ supply tool ทั้งชุด) | ✗ ต่อ API + ดีลพาณิชย์ | กลาง |
-| Margin | ✓ ดีสุด (คุยตรง operator) | ✗ บาง (ผ่านคนกลางอีกชั้น) | กลาง |
-| ความลึก local (ทัวร์ไทยแท้ๆ) | ✓ คัดเองได้คุณภาพ | ✗ catalog เน้น attraction สากล | ✓ |
+| Time to market | ✓ เร็วสุด | ✗ ต่อ API + ดีล | กลาง |
+| Margin | ✓ ดีสุด | ✗ บาง | กลาง |
+| ความลึก local | ✓ คัดเองได้คุณภาพ | ✗ catalog เน้น attraction สากล | ✓ |
 | Scale | ✗ โตช้า ต้องทีม BD | ✓ เปิดสวิตช์ได้เป็นพัน | ✓ |
-| ตรงกับ positioning (คัดของดี ไม่ใช่เยอะสุด) | ✓✓ | ✗ | ✓ |
+| ตรงกับ positioning | ✓✓ | ✗ | ✓ |
 
-**🎯 จุดยืน: เริ่มด้วย A** — ทำสัญญาตรงกับ operator ที่มีใบอนุญาต (เก็บ `operatorLicenseNo` — C-LIC-05) ใน 3 พื้นที่นำร่อง: ภูเก็ต / เชียงใหม่ / กทม.-พัทยา เป้า ≥ 10 โปรแกรมคุณภาพก่อน launch (A-02) → B กลับมาพิจารณาเมื่อ demand ชัดและต้องการความกว้าง (V1+)
+**🎯 จุดยืน: เริ่มด้วย A** — สัญญาตรงกับ operator ที่มีใบอนุญาต (เก็บ `operatorLicenseNo` — C-LIC-05) ใน 3 พื้นที่นำร่อง เป้า ≥ 10 โปรแกรมคุณภาพก่อน launch (A-02) → B พิจารณาเมื่อ demand ชัด (V1+)
 
-**สถาปัตยกรรมที่ทำให้ A สวย:** inventory ที่ key ผ่าน F-ADM-07 ถูกห่อด้วย **`DirectInventoryAdapter` ที่ implement `SupplierAdapter` interface เดียวกัน (A2) ทุกประการ** — อ่านจาก DB เราเองแทน HTTP · ผลคือ booking module เดินเส้นเดียวกัน 100% ไม่ว่า supply มาจาก API ภายนอกหรือมือเรา key เอง → วันที่เพิ่ม aggregator (B) ก็แค่ adapter ตัวที่ 3 — ไม่มี special case ใน business logic เลย
+**สถาปัตยกรรมที่ทำให้ A สวย:** inventory ที่ key ผ่าน F-ADM-07 ถูกห่อด้วย `DirectInventoryAdapter` ที่ implement `SupplierAdapter` interface เดียวกัน (A2) ทุกประการ — booking module เดินเส้นเดียวกัน 100%
 
-**On-request flow ของ direct tours:** ลูกค้าจ่าย → ระบบแจ้ง operator (LINE Notify/email — operator ไทยตัวจริงไม่เช็ค dashboard) → operator ตอบใน F-ADM-03 (หรือทีม ops key แทนจากการโทร) → SLA default 4 ชม. (config ต่อ product, `MOCK-ONREQ` ทดสอบ) → เกิน SLA = auto-refund (F-TUR-04)
+**On-request flow ของ direct tours:** ลูกค้าจ่าย → แจ้ง operator (LINE Notify/email) → operator ตอบใน F-ADM-03 (V1: ผ่าน Extranet-lite เอง) → SLA default 4 ชม. → เกิน = auto-refund (F-TUR-04)
+
+---
+
+# Part D — Transfer & Restaurant Supply (V3 ใหม่ — เปิดใช้ V2 ของระบบ, D-18)
+
+> **หลักการ:** vertical ใหม่ทั้งสองเข้าระบบใน*ฐานะชิ้นส่วนของ Trip Plan* (F-TRP-03/04) — ไม่ใช่ vertical เดี่ยวที่ต้องสร้าง demand เอง · ใช้ canonical model (A1) + DirectInventoryAdapter + F-ADM-07 ชุดเดิมทั้งหมด (ADR-21) — งานหลักคือ BD + compliance ไม่ใช่ engineering
+
+## D1. Private Transfer
+
+- **Supply:** operator รถตู้/รถรับส่งพร้อมคนขับ สัญญาตรง ในจังหวัดนำร่อง — **เงื่อนไขบังคับก่อนขึ้นระบบ: ใบอนุญาตประกอบการขนส่งถูกประเภท + ประกันภัยผู้โดยสาร (C-TRN-01, OQ-15)** เก็บ `operatorTransportLicenseNo` + `insuranceRef` ใน canonical model
+- **หน่วยขาย:** เที่ยวต่อคัน (route + vehicle class + จำนวนคน/กระเป๋า) — ไม่ใช่ที่นั่งรายคน, ไม่ใช่เช่ารถขับเอง (non-goal)
+- **Confirm:** on-request SLA สั้น (default 2 ชม. — operator ยืนยันผ่าน LINE/Extranet-lite) → เกิน SLA = auto-refund เฉพาะ item (BR-TRP-03)
+- **Onboarding:** SOP B1 เดิม + ตรวจเอกสาร license/ประกันเป็นขั้นบังคับใน QA
+
+## D2. Restaurant / Dining
+
+- **Supply:** ร้านพันธมิตรในจังหวัดนำร่อง — 2 รูปแบบ: **จองโต๊ะ** (Session ภายใน — pattern เดียวกับ tour_sessions: รอบ+ความจุ+cutoff) หรือ **dining voucher** (มูลค่า/เซ็ตเมนู — redeem ด้วย QR แบบ F-TUR-05)
+- **Confirm:** instant (allotment ภายในเราถือเอง) — ร้านเห็น booking ผ่าน Extranet-lite + แจ้ง LINE
+- **ข้อมูลที่ขาดไม่ได้:** `dietAttributes` (halal/vegetarian — AP-7), เวลารอบ, นโยบายยกเลิก structured
+- **ไม่ทำ:** delivery, คิวหน้าร้าน real-time, การจองที่ต้อง integrate POS ของร้าน (V3+ ถ้ามี demand)
+
+## D3. เกณฑ์เปิด vertical (gate ก่อนลงแรง BD จริง)
+
+1. Trip Plan (F-TRP-01) มี attach rate วัดได้ — ผู้ใช้ประกอบทริป > 1 ชิ้นจริง
+2. OQ-15 ได้คำตอบ (transport licensing + ความรับผิดแพลตฟอร์ม)
+3. นำร่อง: transfer 5 routes (สนามบิน↔เมือง ในภูเก็ต/เชียงใหม่) + ร้านอาหาร 8-10 แห่ง — เล็กพอที่ ops คุมคุณภาพได้
