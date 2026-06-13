@@ -1,12 +1,14 @@
 ---
-version: 3.0.0
+version: 3.1.0
 status: Draft
-last_updated: 2026-06-12
+last_updated: 2026-06-13
 depends_on: [README.md]
 ---
 
 # 05 — Thai Market Compliance & Localization — Asiavoy
 
+> **V3.1 (2026-06-13 — จากงานวิจัยคู่แข่ง):** เพิ่ม C-PAY-10 (Asiavoy Guarantee/settle-on-check-in — ไม่ใช่ escrow/ประกัน), C-PAY-11 (Local cross-border QR), C-MED-01 (Wellness/Medical vertical) · ขยาย C-LOC-08 ภาษา (มาเลย์/ฮินดี — D-22) · Traceability เพิ่มแถวใหม่
+>
 > **V3 (2026-06-12):** เพิ่ม 4 หมวดใหม่ — §9 AI (C-AI), §10 Loyalty/Points (C-LOY), §11 UGC/Community (C-UGC), §12 Transport (C-TRN) — รองรับ D-15..D-18 · Watch Items เลื่อนเป็น §13, Traceability เป็น §14 (อัปเดตครบทุกแถวใหม่)
 >
 > **V2 (2026-06-12):** เพิ่ม C-PDPA-09 (ข้อมูลผ่าน Channel Partner), C-PAY-08 (วิธีจ่ายเงินต่างชาติผ่าน PSP ไทย), C-LOC-09 (ข้อมูลเท่าเทียมทุกภาษา)
@@ -78,6 +80,8 @@ depends_on: [README.md]
 | C-PAY-07 | **Reconciliation** รายวัน — ส่วนต่างเข้า ops queue | Recon job + admin report | V1 (MVP: manual) |
 | C-PAY-08 | **(V2) วิธีจ่ายเงินต่างชาติ (Alipay+/UnionPay/JCB)**: ผ่าน PSP ไทยที่เป็น acquirer เท่านั้น · settle THB เสมอ `[ที่ปรึกษา]` (OQ-12) | method eligibility ตาม corridor | V1 |
 | C-PAY-09 | **(V3) Partial refund ราย Booking Item** (Trip Plan — BR-TRP-03): PSP ที่เลือกต้องรองรับ partial refund หลายครั้งบน charge เดียว — เพิ่มเข้า checklist OQ-07 | PaymentProvider interface (ADR-04) | ก่อนเปิด F-TRP (V1) |
+| C-PAY-10 | **(V3.1) Asiavoy Guarantee / settle-on-check-in — ขอบเขตกฎหมาย:** การถือเงินจนเช็คอิน + เลื่อน settle supplier + ทำการตลาด "Guarantee" **ต้องตรวจว่าไม่เข้าข่ายธุรกิจที่ต้องขอ license** — (ก) **ไม่ใช่ escrow business อิสระ:** เงินไหลผ่าน PSP ที่มี license (C-PAY-01) + merchant account ของเรา เราควบคุมแค่จังหวะ capture/settle ไม่ได้รับฝากเงินบุคคลที่สาม (ข) **ไม่ใช่ "ประกัน":** Guarantee = นโยบายชดเชยบริการของเราเอง ทุนจาก margin — ห้ามใช้คำ/โครงสร้างแบบประกันภัย (เลี่ยง พ.ร.บ.ประกันวินาศภัย) (ค) สอดคล้องสิทธิคืนเงินผู้บริโภค (C-CP-02) `[ที่ปรึกษา]` ยืนยันทั้งสามข้อ + ภาษีเงินที่ถือ (OQ-18) | F-GRT + BR-GRT-04 + ป้าย/ถ้อยคำผ่าน legal · settle-on-check-in ผ่าน PSP delayed-capture (ADR-22) | ก่อนเปิด F-GRT (V1) |
+| C-PAY-11 | **(V3.1) Local cross-border QR (DuitNow/QRIS/PayNow/UPI):** รับผ่าน **acquirer ไทยที่เป็น scheme member และมี license ธปท.** เท่านั้น — ไม่ทำสัญญาตรงกับเครือข่ายต่างชาติเอง (หลักเดียวกับ C-PAY-08) · settle THB เสมอ (D-14) · True Price: ค่าธรรมเนียม/อัตราอยู่ในข้อตกลง acquirer ไม่ผลัก FX ให้ลูกค้าหน้าสุดท้าย (แก้ RP-4) · ภาระภาษี/เอกสาร cross-border `[ที่ปรึกษา]` (OQ-19) | Payment method ตาม corridor (F-CORE-07 V3.1) — เปิด/ปิดต่อ corridor ผ่าน config (ADR-23) | V1 (มาเลย์/DuitNow) → V2 (อินเดีย/UPI) |
 
 ## 5. ภาษี (C-TAX)
 
@@ -102,7 +106,7 @@ depends_on: [README.md]
 | C-LOC-05 | **ชื่อผู้เข้าพัก 2 ภาษา** | ชื่อโรมันบังคับ (ส่งโรงแรม), ชื่อไทย optional | Booking form |
 | C-LOC-06 | **เบอร์โทร** | +66, normalize E.164 | Phone input |
 | C-LOC-07 | **ปฏิทินฤดูกาลไทย** | สงกรานต์/ปีใหม่/วันหยุดยาว = input ของ Markup season rules | ตาราง seasons แอดมินแก้ได้ |
-| C-LOC-08 | **ภาษา UI (V2)** | Phased ตาม D-14 — locale เป็น config | i18n 3 ชั้น (ADR-06) |
+| C-LOC-08 | **ภาษา UI (V2/V3.1)** | Phased ตาม **D-22 (แก้ลำดับจาก D-14):** ไทย/อังกฤษ → +มาเลย์ (ms-MY) +จีน (zh-CN) → +ฮินดี/อังกฤษอินเดีย (hi/en-IN) +ญี่ปุ่น/เกาหลี — locale เป็น config | i18n 3 ชั้น (ADR-06) — เพิ่มภาษา = เพิ่ม catalog + review ไม่แตะโค้ด |
 | C-LOC-09 | **(V2) ข้อมูลเท่าเทียมทุกภาษา** | ข้อมูลที่กระทบการตัดสินใจซื้อครบเท่ากันทุกภาษา — **V3: รวมคำตอบของ Voy (BR-AI-02 ทำให้จริงโดยอัตโนมัติ — component เดียวกัน)** | Fallback chain + TranslatedBadge |
 
 ## 7. LINE Ecosystem (C-LINE)
@@ -166,6 +170,12 @@ depends_on: [README.md]
 | C-TRN-01 | **Operator ต้องมีใบอนุญาตขนส่งถูกประเภท**: รถรับจ้าง/รถตู้พร้อมคนขับต้องมีใบอนุญาตประกอบการขนส่ง + ทะเบียนรถถูกประเภท + ประกันภัยผู้โดยสาร — ความรับผิดของแพลตฟอร์มในฐานะตัวกลาง `[ที่ปรึกษา]` (OQ-15) | Canonical model เก็บ `operatorTransportLicenseNo` + `insuranceRef` (doc 04 D1) — บังคับก่อนขึ้นระบบ + แสดงบน voucher | ก่อนเปิด F-TRP-03 (V2) |
 | C-TRN-02 | **Trip Plan ที่รวมห้อง+กิจกรรม/transfer = แพ็กเกจนำเที่ยว** ตามนิยาม พ.ร.บ. ธุรกิจนำเที่ยวฯ — ใบอนุญาต 11/ ของเราครอบคลุม แต่ต้องแสดงเลขใบอนุญาตบน Trip Plan/voucher (C-LIC-03/04) `[ที่ปรึกษา]` ยืนยันขอบเขต | BR-TRP-05 — เลขใบอนุญาตบนทุก Trip Plan surface | ก่อนเปิด F-TRP (V1) |
 
+### 12.1 Wellness/Medical Tourism (C-MED) [V3.1 — backlog vertical, KF-5]
+
+| ID | Requirement | ผลต่อระบบ | Phase |
+|----|-------------|-----------|-------|
+| C-MED-01 | **(V3.1) ตัวกลางบริการเวลเนส/การแพทย์:** เราเป็น**ช่องทางจอง partner ที่ได้รับการรับรองเท่านั้น — ไม่ให้คำแนะนำทางการแพทย์ ไม่รับผิดในผลการรักษา** · partner (รพ./คลินิก/สปาการแพทย์) ต้องมีใบอนุญาตสถานพยาบาลถูกต้อง · โฆษณาบริการการแพทย์อยู่ใต้ พ.ร.บ. สถานพยาบาลฯ + ประกาศที่เกี่ยวข้อง (ห้ามโฆษณาเกินจริง/รับประกันผล) · ข้อมูลสุขภาพ = ข้อมูลอ่อนไหวตาม PDPA (ฐาน consent ชัดเจน + มาตรการพิเศษ) `[ที่ปรึกษา]` (OQ-20) | เกณฑ์รับรอง partner ใน F-ADM-07 + ป้าย "partner รับรอง" + แยก consent ข้อมูลสุขภาพ (C-PDPA) | ก่อนเปิด vertical wellness (V2/V3) |
+
 ## 13. Watch Items (C-WATCH)
 
 | ID | เรื่อง | สถานะ | การเตรียมตัว |
@@ -202,6 +212,9 @@ depends_on: [README.md]
 | C-PAY-06..07 | ARCHITECTURE §11 | ✅ mapped |
 | C-PAY-08 | F-CORE-07 V2 + OQ-12 | ✅ mapped — รอเช็ค PSP |
 | **C-PAY-09 (V3)** | ADR-04 (partial refund) + BR-TRP-03 + OQ-07 checklist | ✅ mapped — รอเช็ค PSP |
+| **C-PAY-10 (V3.1)** | F-GRT + BR-GRT-04 + ADR-22 + OQ-18 — ถ้อยคำ Guarantee ผ่าน legal (ไม่ใช่ประกัน/escrow) | ✅ mapped — รอ legal |
+| **C-PAY-11 (V3.1)** | F-CORE-07 V3.1 + ADR-23 + OQ-19 (acquirer Local QR) | ✅ mapped — รอเช็ค acquirer |
+| **C-MED-01 (V3.1)** | scope §4 Wellness + F-ADM-07 (เกณฑ์รับรอง) + OQ-20 | ✅ mapped — รอ legal (backlog) |
 | C-TAX-01 | F-CORE-04 (VAT-inclusive `PriceTag`) | ✅ mapped |
 | C-TAX-02 | BR-MKP-07 + `quotes.vat_mode` + OQ-05 — **blocker ก่อนโค้ด pricing** | ✅ mapped — รอ accountant |
 | C-TAX-03 | F-CORE-12 + `tax_invoice_profiles` | ✅ mapped |
@@ -244,4 +257,5 @@ depends_on: [README.md]
 **แหล่งอ้างอิงหลัก:**
 - [กรมการท่องเที่ยว — ประเภทธุรกิจนำเที่ยวและเงินหลักประกัน](https://www.dot.go.th/news/inform/detail/7219)
 - [Biz Portal — ขอใบอนุญาตธุรกิจนำเที่ยว](https://portal.info.go.th/starting-a-tourism-business-with-bizportal/)
-- พ.ร.บ. ธุรกิจนำเที่ยวและมัคคุเทศก์ พ.ศ. 2551 · พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 · พ.ร.บ. ขายตรงและตลาดแบบตรง พ.ศ. 2545 · พ.ร.บ. ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ฯ · พ.ร.บ. ระบบการชำระเงิน พ.ศ. 2560 (ขอบเขต e-money) · พ.ร.บ. การขนส่งทางบก (ใบอนุญาต operator)
+- พ.ร.บ. ธุรกิจนำเที่ยวและมัคคุเทศก์ พ.ศ. 2551 · พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 · พ.ร.บ. ขายตรงและตลาดแบบตรง พ.ศ. 2545 · พ.ร.บ. ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ฯ · พ.ร.บ. ระบบการชำระเงิน พ.ศ. 2560 (ขอบเขต e-money/escrow — C-PAY-10) · พ.ร.บ. ประกันวินาศภัย (เส้นแบ่ง "Guarantee" ≠ ประกัน — C-PAY-10) · พ.ร.บ. การขนส่งทางบก (ใบอนุญาต operator — C-TRN) · พ.ร.บ. สถานพยาบาล พ.ศ. 2541 + ประกาศโฆษณาบริการการแพทย์ (C-MED-01)
+- งานวิจัยต้นทาง V3.1: `Asian_OTA_Competitive_Analysis.docx` (เจ้าของโปรเจกต์ — สรุปใน `docs/brainstorms/2026-06-13-asiavoy-killing-features-from-competitive-research.md`)

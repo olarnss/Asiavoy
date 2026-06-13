@@ -1,7 +1,7 @@
 ---
-version: 3.0.0
+version: 3.1.0
 status: Draft
-last_updated: 2026-06-12
+last_updated: 2026-06-13
 depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 ---
 
@@ -10,6 +10,8 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 > WHAT ของแพลตฟอร์ม: ฟีเจอร์ทั้งหมดพร้อม ID และเกณฑ์ตรวจรับ — ศัพท์ทุกคำตาม [Glossary ใน README](../README.md#4-glossary-อภิธานศัพท์) · ข้อบังคับกฎหมายอ้างอิง [doc 05](05-THAI-MARKET-COMPLIANCE.md) · วิธี implement อยู่ใน [doc 03](03-ARCHITECTURE.md)
 >
 > **V3 (2026-06-12):** เพิ่ม 4 หมวดฟีเจอร์ใหม่ — §18 Voy AI (D-16), §19 Honest Rewards (D-15), §20 Community (D-17), §21 Trip Builder (D-18) · ขยาย §15 เป็น Creator Program (D-20) · Non-goals ปรับตาม D-15/D-18 · Pain เพิ่ม P-21..P-24 · NFR เพิ่ม 3 ข้อ · Metrics เพิ่ม M-17..M-22 · Roadmap จัดใหม่
+>
+> **V3.1 (2026-06-13 — จากงานวิจัยคู่แข่ง):** เพิ่ม §22 Asiavoy Guarantee (F-GRT — D-21), F-AI-08 Travel SOS (D-23), F-AI-09 Price Confidence · ขยาย F-CORE-07 (Local QR/True Price — D-22) + F-TRP-05 (Travel Essentials) · เพิ่ม vertical Wellness (scope §4) · Pain เพิ่ม RP-1..RP-5 (§3.2) · Metrics M-23..M-25 · Roadmap corridor จัดใหม่ (มาเลย์/อินเดีย ขึ้นคู่จีน — D-22)
 
 ---
 
@@ -20,7 +22,7 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 **เป้า 3 ปี:** (1) เป็น OTA ทางเลือกแรกของนักเดินทางไทย + นักท่องเที่ยวเอเชียที่มาไทยซึ่ง "เข็ด" จาก OTA เจ้าตลาด (2) เป็นช่องทางขายที่โรงแรมอิสระ/tour operator ได้ส่วนแบ่งเป็นธรรมกว่า — พร้อมเครื่องมือ AI ที่ทำให้ขายเก่งขึ้น (3) เป็น booking rail ที่ platform พันธมิตร (ธนาคาร/สายการบิน/loyalty) เลือกใช้ขายท่องเที่ยว (D-13) (4) เป็นชุมชนนักเดินทางตัวจริงที่ใหญ่ที่สุดของไทย — ทุกรีวิว/โพสต์มาจากการเดินทางที่เกิดขึ้นจริง
 
 **ทำไมเราชนะได้ (6 เสาหลัก — V3):**
-1. **Trust by design** — แก้ pain ทั้ง 24 ข้อของ OTA เดิมอย่างเป็นระบบ (§3) + pain เฉพาะนักท่องเที่ยวเอเชียอีก 7 ข้อ (§3.1) และวัดผลด้วย anti-pain KPIs (§12)
+1. **Trust by design** — แก้ pain ทั้ง 24 ข้อของ OTA เดิมอย่างเป็นระบบ (§3) + pain เฉพาะนักท่องเที่ยวเอเชียอีก 7 ข้อ (§3.1) + **pain เชิงโครงสร้าง 5 ข้อจากงานวิจัยคู่แข่ง (§3.2 — RP-1..RP-5)** และวัดผลด้วย anti-pain KPIs (§12) · **(V3.1) Asiavoy Guarantee (§22):** เงินลูกค้าปลอดภัยจนได้ใช้บริการจริง — เป็นคำสัญญาที่คู่แข่ง (reseller/VCC/offshore) ทำตามไม่ได้เพราะติดโมเดลตัวเอง
 2. **โมเดล Net Rate + Markup** — คุมราคาขายเองได้ ยืดหยุ่นกว่า commission และตั้ง markup ตามฤดูกาล/กลุ่มลูกค้า/channel (D-09)
 3. **Local-first ทุก corridor** — ไทย: LINE/PromptPay/พ.ศ. · จีน: ภาษาจีน + Alipay+/UnionPay · ภาษา-การจ่ายเงิน-ซัพพอร์ตมาเป็นชุดต่อตลาด (D-14)
 4. **โตด้วยเครือข่าย ไม่ใช่เงินโฆษณา** — Channel Partner (§16) + Creator Program (§15) + Community (§20) + SEO — CAC เชิงโครงสร้างต่ำกว่าเจ้าตลาด
@@ -36,6 +38,8 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 - ❌ ปฏิบัติการนอกประเทศไทย (supply ไทยเท่านั้นใน Phase 1-2 — "Asia" คือฝั่ง demand/ภาษา)
 - ❌ AI ที่ตัดสินใจเรื่องเงินเอง (จ่าย/คืนเงิน/confirm) — Voy เตรียม action ให้คนกดยืนยันเสมอ (BR-AI-04)
 - ❌ Engagement-bait algorithm ใน Travel Feed (จัดอันดับบีบ engagement, infinite-scroll optimization) — feed เรียง recency + คุณภาพ โปร่งใส
+- ❌ **(V3.1) การเป็นธุรกิจ escrow/payment/ประกันที่ต้องขอ license** — Asiavoy Guarantee (§22) เป็นนโยบายชดเชยบริการของเราเอง ดำเนินผ่าน PSP ที่มี license (เราควบคุมแค่จังหวะ capture/settle) **ไม่ใช่ผลิตภัณฑ์ประกัน และเราไม่ถือเงินในฐานะ escrow agent อิสระ** (C-PAY-10) — ห้ามใช้คำว่า "ประกัน/insurance" กับ Guarantee
+- ❌ **(V3.1) เที่ยวบิน/ตั๋วขาแยก** ยังเป็น non-goal (RP-2 เป็นปัญหาของ OTA ที่ทำ flight) — หลักการ "ชิ้นเดียวพังไม่ทำลายทั้งทริป" map เป็น Trip Protection (F-GRT-04) บน Trip Plan แทน
 
 ## 2. Personas
 
@@ -108,7 +112,19 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | AP-4 | โทรหาโรงแรม/operator ไม่ได้เพราะกำแพงภาษา | คำขอพิเศษส่งผ่านระบบเป็นข้อความ 2 ภาษา (เราแปลให้) + ถาม Voy ได้ในภาษาตัวเอง | F-HTL-06, F-CORE-11, F-AI-01 |
 | AP-5 | ไม่มีเน็ตระหว่างเดินทาง voucher เปิดไม่ขึ้น | Voucher + Communication Card cache แบบ offline (PWA) | F-CORE-08 (V2) |
 | AP-6 | จุดนัดพบทัวร์อธิบายเป็นภาษาถิ่น | จุดนัดพบ structured แปลทุกภาษาที่รองรับ + พิกัด + ข้อความภาษาไทย "ช่วยชี้ทาง" | F-TUR-01 (V2) |
-| AP-7 | ตัวกรองเฉพาะวัฒนธรรม (halal, มังสวิรัติ, ครอบครัวใหญ่) หายาก | Facility/diet attributes เป็นข้อมูลโครงสร้างใน Canonical Model → filter ได้ทุกภาษา | F-CORE-02, F-HTL-04 |
+| AP-7 | ตัวกรองเฉพาะวัฒนธรรม (halal, มังสวิรัติ, ครอบครัวใหญ่) หายาก | Facility/diet attributes เป็นข้อมูลโครงสร้างใน Canonical Model → filter ได้ทุกภาษา · **(V3.1) ขยายเชิงลึกสำหรับ corridor อินเดีย: มังสวิรัติ/Jain/family-room (D-22)** | F-CORE-02, F-HTL-04 |
+
+### 3.2 Pain เชิงโครงสร้างจากงานวิจัยคู่แข่ง (V3.1 — ที่มา: `Asian_OTA_Competitive_Analysis.docx`)
+
+> Pain 5 ข้อนี้สืบรากจาก 3 ทางเลือกที่ Asiavoy ปฏิเสธไปแล้ว (reseller / VCC / offshore charging) — เราจึงแก้ได้ "โดยธรรมชาติ" ในขณะที่เจ้าตลาดติดโมเดลตัวเอง
+
+| Pain | ปัญหาของ OTA เดิม (จากวิจัย) | Fix ของเรา | Feature |
+|------|-------------------------------|------------|---------|
+| RP-1 | **วังวนคืนเงินสามเส้า** — OTA เป็นคนกลาง จ่าย supplier ไปแล้ว · ลูกค้าถูกจับเป็นตัวประกันระหว่าง OTA↔supplier นานเป็นสัปดาห์ | **Settle-on-check-in:** เงินยังอยู่กับเราจนเช็คอินจริง → คืนเงิน/จองใหม่ฝ่ายเดียวได้ทันที ไม่ต้องรอ supplier อนุมัติ | F-GRT-01/03, ADR-22 |
+| RP-2 | **ตั๋วขาแยกไม่คุ้มครอง** — flight bundling คนละสัญญา ขาแรก delay = ตกเครื่อง ไม่มีใครรับผิด | ไม่ทำ flight (non-goal) · หลักการ map เป็น **Trip Protection**: ชิ้นใน Trip Plan พังไม่ทำลายทั้งทริป + ชดเชยชิ้นที่กระทบ | F-GRT-04, BR-TRP-03 |
+| RP-3 | **VCC ล้มเหลว** — ถึงโรงแรมถูกบอกยังไม่ได้รับเงิน ต้องจ่ายซ้ำกลางดึก | เราไม่ใช้ VCC (direct settlement) → pain หายโดยโครงสร้าง · ทำเป็น **Check-in Guarantee ที่มองเห็น** + Extranet ให้โรงแรมเห็น booking จริง | F-GRT-02, F-EXT-03 |
+| RP-4 | **FX แฝง 2-4% + ค่าธรรมเนียมโผล่หน้าสุดท้าย** — แสดง THB แต่ชาร์จผ่านนิติบุคคลนอกประเทศ | **Pay Like a Local:** Local QR (PromptPay/DuitNow/QRIS/PayNow/UPI) ผ่าน acquirer ไทย + **True Price** (ชำระ=แสดง) + ชาร์จ THB | F-CORE-07 (V3.1), ADR-23 |
+| RP-5 | **ไม่มีหลักค้ำประกันผู้บริโภค** — supplier เจ๊ง/แพลตฟอร์มล้ม = เงินหาย (ไม่มี ATOL แบบยุโรป) | **Asiavoy Guarantee:** เงินไม่ถูกปล่อยจนบริการเกิดจริง → ความเสี่ยง supplier ล้มถูกจำกัดโดยโครงสร้าง + ป้าย Guarantee สื่อสารชัด | F-GRT-04 |
 
 ## 4. Scope & Verticals
 
@@ -120,6 +136,8 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | ขายที่ไหน | ทุก funnel | ทุก funnel | **เฉพาะใน Trip Plan** (ไม่มีหน้าค้นหาเดี่ยว) | Trip Plan + หน้า destination |
 | สิ่งที่ไม่ทำ Phase นี้ | Pay-at-hotel, day-use, รายเดือน | Multi-day package พ่วงที่พัก, private charter | เช่ารถขับเอง, เที่ยวบิน | delivery, จองคิวหน้าร้าน real-time |
 
+**(V3.1) Vertical สำรวจเพิ่ม — 🧘 Wellness & Medical (KF-5, backlog V2/V3):** งานวิจัยชี้ตลาดท่องเที่ยวเชิงการแพทย์/เวลเนสมาร์จิ้นสูง (CAGR 19% แตะ $3.3B ปี 2033) ตรงกับนโยบาย "Value over Volume" + วีซ่า DTV long-stay · เข้าระบบในฐานะ product type ใหม่ผ่าน F-ADM-07 + canonical model (ADR-21) — **partner ต้องได้รับการรับรอง** · gate ก่อนเปิด: OQ-20 (กฎหมายตัวกลางบริการการแพทย์/โฆษณา — C-MED-01) · **ห้ามให้คำแนะนำทางการแพทย์ — เราเป็นช่องทางจอง partner ที่รับรองเท่านั้น**
+
 ## 5. Feature Specs — Core (F-CORE: ใช้ร่วมทุก vertical)
 
 | ID | Feature | สเปกย่อ + เกณฑ์ตรวจรับ | Phase |
@@ -130,7 +148,7 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | F-CORE-04 | All-in Price + Breakdown | ราคาแสดงทุกจุด = รวม VAT + ค่าธรรมเนียมทั้งหมด · Component breakdown มาตรฐาน — ไม่มีบรรทัด "อื่นๆ" · ✓ ราคา search = ราคา checkout (เมื่อ quote ไม่เปลี่ยน) | MVP |
 | F-CORE-05 | One-page Checkout + Guest Checkout | ฟอร์มเดียวจบ: ผู้เข้าพัก (ชื่อโรมันบังคับ C-LOC-05), ติดต่อ, ช่องทางจ่าย · ไม่บังคับสมัครสมาชิก ไม่มี add-on pre-tick · **V3: ช่องใช้ Voy Points (member — BR-PTS-03)** · ✓ จองจบได้ภายใน 3 นาทีจริงบนมือถือ | MVP |
 | F-CORE-06 | Live Re-quote ก่อนจ่าย | เรียก quote สดที่หน้า checkout ก่อนเปิด payment · ราคาเปลี่ยน → แสดง consent screen เทียบเก่า/ใหม่ · ✓ ไม่มีทางถูกตัดเงินบนราคาที่ไม่เคยเห็น (P-01, P-18) | MVP |
-| F-CORE-07 | Payment (corridor-based — V2) | บัตร (3DS, hosted fields ของ PSP), PromptPay QR (countdown 15 นาที + auto-detect) · V1: ผ่อนชำระ + Alipay+/UnionPay (OQ-12) · V2: JCB · ✓ scope PCI = SAQ-A · ✓ ชาร์จ THB เสมอ (D-14) | MVP → ขยายต่อ corridor |
+| F-CORE-07 | Payment (corridor-based — V2/V3.1) | บัตร (3DS, hosted fields ของ PSP), PromptPay QR (countdown 15 นาที + auto-detect) · **V1 (D-22): Local Cross-border QR — DuitNow (มาเลย์) + Alipay+/UnionPay (จีน)** · ผ่อนชำระ · **V2: UPI (อินเดีย) + QRIS/PayNow + JCB (ญี่ปุ่น)** · **True Price: ราคาที่ชำระ = ราคาที่แสดง ไม่มี FX แฝง — ชาร์จ THB ที่อัตราเครือข่าย QR จริง ผ่าน acquirer ไทยที่มี license (OQ-19, C-PAY-11)** · ✓ scope PCI = SAQ-A · ✓ ชาร์จ/settle THB เสมอ (D-14) · ✓ ไม่มีค่าธรรมเนียม/อัตราโผล่หน้าสุดท้าย (RP-4) | MVP → ขยายต่อ corridor |
 | F-CORE-08 | Instant Voucher — Bilingual + Communication Card (V2) | ออกทันทีเมื่อ CONFIRMED: PDF + หน้าเว็บ มีเลขยืนยัน Supplier, เบอร์โรงแรม/operator, แผนที่, นโยบายยกเลิก, เลขใบอนุญาตนำเที่ยว (C-LIC-03) · Voucher 2 ภาษาเสมอ + Communication Card · ทั้งคู่ cache offline ได้ (PWA) · ส่ง email + SMS (V1: LINE Flex) · ✓ p95 ≤ 60 วินาทีหลังจ่ายสำเร็จ | MVP (TH/EN) → V1 (ภาษาที่ 3) |
 | F-CORE-09 | Member Dashboard | ประวัติการจอง, voucher ย้อนหลัง, **ยกเลิกเองในสิทธิ์ได้ทันที** + refund tracker, claim guest booking · **V3: Voy Points balance + ประวัติ (F-LOY-01), Stamp Passport (F-LOY-02), Tier + benefit (F-LOY-03), ปุ่มเปิด Creator Program 1 คลิก (F-AFF-06), Trip Plans ของฉัน (F-TRP-01)** | MVP (+ส่วน V3 ตาม phase ของ feature นั้น) |
 | F-CORE-10 | Auth | OTP (email/เบอร์), LINE Login, Google · Guest checkout ไม่ต้อง auth · Session ตาม ADR-09 | MVP |
@@ -208,13 +226,16 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | BR-CPN-03 | Budget cap ต่อแคมเปญ + auto-pause เมื่อใกล้หมด (95%) + แจ้งทีมการตลาด |
 | BR-CPN-04 | ทุกการ redeem เก็บ log: ใคร/booking ไหน/ลดเท่าไร |
 
-## 9. Payments (สรุประดับ product — เทคนิคดู ADR-03/04)
+## 9. Payments (สรุประดับ product — เทคนิคดู ADR-03/04/22/23)
 
 - **MVP:** บัตรเครดิต/เดบิต (3DS) + PromptPay QR — ครอบคลุม >90% ผู้ใช้เป้าหมาย
-- **V1:** ผ่อนชำระ 0%, TrueMoney Wallet (ประเมินจาก demand), Alipay+/UnionPay (corridor จีน)
-- PSP candidate แนะนำ: **Opn (Omise)** · ทางเลือก: 2C2P, K-Payment — ตัดสินใจที่ OQ-07
-- เก็บเงินเข้า merchant account ของเรา → settle Supplier ตามรอบ (ผูกกับ OQ-05)
+- **V1:** ผ่อนชำระ 0%, TrueMoney Wallet (ประเมินจาก demand), **DuitNow (มาเลย์) + Alipay+/UnionPay (จีน)** ตาม corridor D-22
+- **V2:** **UPI (อินเดีย) + QRIS/PayNow** + JCB (ญี่ปุ่น)
+- PSP candidate แนะนำ: **Opn (Omise)** · ทางเลือก: 2C2P, K-Payment — ตัดสินใจที่ OQ-07 (เพิ่มเกณฑ์: delayed capture + partial refund + Local QR acceptance)
+- เก็บเงินเข้า merchant account ของเรา → **(V3.1) settle Supplier เมื่อ Check-in Verification สำเร็จ (Asiavoy Guarantee — §22, ADR-22)** แทน "ตามรอบ" เดิม (ผูกกับ OQ-05/OQ-18)
 - **(V3) Voy Points = ส่วนลด ไม่ใช่วิธีจ่ายเงิน** — ยอดที่ PSP เห็นคือยอดหลังหักส่วนลดแล้ว (BR-PTS) — ตัดประเด็น e-money ตั้งแต่การออกแบบ
+- **(V3.1) True Price + Local QR (RP-4):** Local cross-border QR ผ่าน acquirer ไทยที่มี license — settle THB เสมอ ไม่มี FX แฝง/ค่าธรรมเนียมหน้าสุดท้าย (C-PAY-11)
+- **(V3.1) Asiavoy Guarantee = นโยบายชดเชยของเราเอง ไม่ใช่ประกัน** — เราไม่ถือเงินในฐานะ escrow agent อิสระ ดำเนินผ่าน PSP ที่มี license (C-PAY-10, OQ-18)
 
 ## 10. Back-office (F-ADM)
 
@@ -279,6 +300,9 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | **M-20 (V3)** | **Points health** | **redemption rate 40–70% · repeat booking ของ member ที่มี points > baseline +25%** | redemption ต่ำ = ลูกค้าไม่เห็นค่า, สูงเกิน = ต้นทุนกัดกำไร — liability ดูใน F-ADM-13 |
 | **M-21 (V3)** | **Member → Creator activation** | **≥ 3% ของ active member เปิด Creator Program ใน 6 เดือนแรก (V1) และ ≥ 30% ของกลุ่มนั้นมี booking ผ่านลิงก์อย่างน้อย 1 ครั้ง** | วัด D-20 |
 | **M-22 (V3)** | **Community health (V2)** | **feed→product conversion วัดได้ · UGC ผ่าน moderation ใน SLA ≥ 95% · report rate < 1% ของโพสต์** | คุณภาพก่อนปริมาณ |
+| **M-23 (V3.1)** | **Guarantee / Disruption resolution** | **disruption ที่หน้างานแก้สำเร็จโดยลูกค้าไม่ต้องตามเอง > 90% · median เวลาแก้ disruption หน้างาน < 30 นาที · settle-on-check-in coverage = % ของ booking ที่ใช้กลไกนี้** | anti-pain RP-1 — ตัวเลขที่กล้าโชว์ public แทน "วังวนคืนเงิน" ของคู่แข่ง |
+| **M-24 (V3.1)** | **Corridor health (มาเลย์/อินเดีย)** | **conversion + GMV share ต่อ corridor ใหม่ ≥ baseline ที่ตั้ง · % ธุรกรรมผ่าน Local QR · FX-related complaints ≈ 0** | วัด D-22 — ถ้า corridor ใหม่ไม่โต แปลว่าอ่านตลาดผิด ต้องทบทวน |
+| **M-25 (V3.1)** | **Travel SOS** | **เวลาถึงคนจริงในเคส crisis < 60 วินาที (เวลาทำการ corridor) · ความพอใจหลังเคส crisis ≥ 4.5/5** | anti-pain Human-in-the-Loop — ชน Trip.com Global SOS |
 
 ## 13. Phased Roadmap
 
@@ -287,18 +311,20 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | Supply โรงแรม | Direct contract 20 แห่ง / 3 จังหวัด (OQ-11) ผ่าน F-ADM-07 + Mock Supplier | **Extranet-lite (F-EXT)** + ขยาย ≥ 100 แห่ง + supplier API ภายนอกรายแรก (ถ้ามีดีล) | Extranet เต็ม + allotment ขยาย |
 | Supply ทัวร์ | Direct contract ผ่าน F-ADM-07 | Operator รายที่ 4-10 + on-request automation + Extranet-lite ฝั่งทัวร์ | Extranet ให้ operator key เอง |
 | **Supply ใหม่ (D-18)** | — | เตรียมสัญญา/checklist (doc 04 Part D) | **Transfer + ร้านอาหาร นำร่องใน 3 จังหวัดเดิม** |
-| ภาษา (D-14) | ไทย + อังกฤษ (โครงสร้าง N ภาษาพร้อม) | +จีนตัวย่อ — corridor จีนครบชุด | +ญี่ปุ่น/เกาหลี (+JCB) |
+| **Corridor + ภาษา (D-22 — แก้ลำดับจาก D-14)** | ไทย + อังกฤษ (อังกฤษครอบ inbound มาเลย์/อินเดีย/สิงคโปร์ที่ใช้อังกฤษได้ + โครงสร้าง N ภาษาพร้อม) | **+มาเลเซีย (ms-MY + DuitNow, #1 4.5M) + จีน (zh-CN + Alipay/UnionPay)** ครบชุด | **+อินเดีย (hi/en-IN + UPI + diet/family filters) + ญี่ปุ่น/เกาหลี (+JCB)** |
+| **Payment (D-22)** | บัตร + PromptPay (True Price, ชาร์จ THB) | **+ DuitNow + Alipay+/UnionPay + ผ่อนชำระ (Local QR ผ่าน acquirer ไทย — OQ-19)** | **+ UPI + QRIS/PayNow + JCB** |
+| **Asiavoy Guarantee (D-21)** | เขียนโครง state/ledger + Check-in Verification (settle ตามรอบเดิมไปก่อน) | **เปิด F-GRT-01..04 เต็ม (gate: OQ-18) + Travel SOS F-AI-08** | Trip Protection เต็ม (F-GRT-04 multi-item) |
 | Channel Partner (D-13) | Freeze สเปก Channel API + deep-link พร้อมใช้ | เปิด Channel API + partner นำร่อง 1–2 ราย (gate: OQ-10) | ประเมิน white-label · partner self-service |
 | Funnel | F-CORE-01..08, 10, 12, 13, 15, 16, 17, 18 + F-HTL-01..06 + F-TUR-01..06 | F-CORE-14 (reviews + AI summary), LINE voucher, ผ่อนชำระ | Packages, **mobile app (React Native — D-19)** |
-| **Voy AI (D-16)** | **F-AI-01 Support Bot (web widget, TH/EN) + F-ADM-15 lite** | **F-AI-02 Concierge เต็ม + F-AI-03 Review Summary + F-AI-04 Listing Assistant + F-AI-05 Ops Copilot เริ่ม + Support Bot ใน LINE OA + zh-CN** | F-AI-06 Content Kit + F-AI-07 AI Moderation |
+| **Voy AI (D-16/D-23)** | **F-AI-01 Support Bot (web widget, TH/EN) + F-ADM-15 lite** | **F-AI-02 Concierge เต็ม + F-AI-03 Review Summary + F-AI-04 Listing Assistant + F-AI-05 Ops Copilot เริ่ม + F-AI-08 Travel SOS + Support Bot ใน LINE OA + zh-CN/ms-MY** | F-AI-06 Content Kit + F-AI-07 AI Moderation + F-AI-09 Price Confidence |
 | **Honest Rewards (D-15)** | **F-LOY-01 Points earn/burn + ledger + F-ADM-13 lite** | **F-LOY-02 Stamps + F-LOY-03 Tiers + F-LOY-04 expiry + notification** | Loyalty ผูก community (stamp ในโปรไฟล์/feed) |
 | Affiliate / Creator (D-10/D-20) | F-AFF-02 attribution capture (เหมือนเดิม) | **เปิดเต็ม: F-AFF-01..05 + F-AFF-06 (1-click member→creator) + BR-TIER + F-ADM-12** | Deep link API + Content Kit |
 | **Community (D-17)** | — | **F-COM-01 Share Card** | **F-COM-02..05 Travel Feed เต็ม + F-ADM-14 Moderation** |
-| **Trip Builder (D-18)** | — | **F-TRP-01 Trip Plan (โรงแรม+ทัวร์) + F-TRP-02 Concierge ช่วยร่าง** | **F-TRP-03 Transfer + F-TRP-04 Restaurant** |
+| **Trip Builder (D-18)** | — | **F-TRP-01 Trip Plan (โรงแรม+ทัวร์) + F-TRP-02 Concierge ช่วยร่าง** | **F-TRP-03 Transfer + F-TRP-04 Restaurant + F-TRP-05 Travel Essentials (eSIM/transit)** |
 | Mobile (D-19) | Responsive 390px-first + PWA-lite (offline voucher) | **PWA เต็ม: installable + web push** | **React Native app** |
 | Back-office | F-ADM-01..05, 07, 08(lite), 09, 13(lite), 15(lite) | F-ADM-06, 10, 11, 12, 13, 15 เต็ม + recon auto | F-ADM-14 + Extranet module |
-| Compliance gate | จดบริษัท+VAT, DBD, ใบอนุญาตนำเที่ยว (เริ่มยื่นเดือน 1), privacy/consent (รวม AI chat), ตอบ OQ-05 | e-Tax จริง, DSR queue, ตอบ OQ-14 (points) ก่อนเปิด F-LOY เต็ม, OQ-09 ก่อนเปิด Creator | ตอบ OQ-15 (transport) + OQ-16 (UGC) ก่อนเปิด feature นั้น |
-| Exit criteria | จอง end-to-end ผ่าน mock ✓ + โรงแรม direct ≥ 20 และทัวร์ ≥ 10 ขายจริง, M-05/M-07 อยู่ในเป้า 4 สัปดาห์ติด, **Support Bot deflection ≥ 40% โดย CSAT ≥ 4/5 (ช่วง soft launch)** | M-01..M-08 ครบเป้า + Channel Partner LOI ≥ 1 + corridor จีนเปิดแล้ว (M-16 ≥ 80%) + **M-17/M-19/M-20 อยู่ในเป้า** | — |
+| Compliance gate | จดบริษัท+VAT, DBD, ใบอนุญาตนำเที่ยว (เริ่มยื่นเดือน 1), privacy/consent (รวม AI chat), ตอบ OQ-05 | e-Tax จริง, DSR queue, ตอบ OQ-14 (points) ก่อนเปิด F-LOY เต็ม, OQ-09 ก่อนเปิด Creator, **ตอบ OQ-18 (escrow/Guarantee) ก่อนเปิด F-GRT + OQ-19 (Local QR) ก่อนเปิด corridor มาเลย์** | ตอบ OQ-15 (transport) + OQ-16 (UGC) + OQ-20 (wellness) ก่อนเปิด feature นั้น |
+| Exit criteria | จอง end-to-end ผ่าน mock ✓ + โรงแรม direct ≥ 20 และทัวร์ ≥ 10 ขายจริง, M-05/M-07 อยู่ในเป้า 4 สัปดาห์ติด, **Support Bot deflection ≥ 40% โดย CSAT ≥ 4/5 (ช่วง soft launch)** | M-01..M-08 ครบเป้า + Channel Partner LOI ≥ 1 + **corridor มาเลย์+จีนเปิดแล้ว (M-16 ≥ 80%, M-24 ในเป้า)** + **F-GRT เปิด + M-23 ในเป้า + M-25 (SOS < 60s)** + M-17/M-19/M-20 อยู่ในเป้า | — |
 
 > ⚠️ **Dependency วิกฤต:** ใบอนุญาตนำเที่ยว (กรมการท่องเที่ยว) ต้องเริ่มยื่นทันทีที่จดบริษัทเสร็จ — ถ้าช้า ฝั่งทัวร์เปิดขายไม่ได้ทั้ง vertical (ดู doc 05 §1) — และ Trip Plan ที่รวมห้อง+กิจกรรม/รถถือเป็นแพ็กเกจนำเที่ยวชัดเจน (C-TRN-02) จึงต้องมีใบอนุญาตก่อนเปิด F-TRP เช่นกัน
 
@@ -315,8 +341,10 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 - **A-08 (V3):** ต้นทุน AI ต่อ booking (token + infra) ≤ 5% ของ markup เฉลี่ยต่อ booking เมื่อระบบนิ่ง — ถ้าเกิน ให้ปรับ model routing/cache ก่อนพิจารณาลด scope (OQ-13, BR-AI-06)
 - **A-09 (V3):** Voy Points แบบ closed-loop (ไม่ cash-out/โอน) อยู่นอกขอบเขต e-money — ถ้าที่ปรึกษาเห็นต่าง (OQ-14) ให้ปรับเป็นคูปองส่วนลดอัตโนมัติแทน (mechanic เดิม UX เดิม โครงกฎหมายต่าง)
 - **A-10 (V3):** มี content จาก creator พอ (≥ 200 โพสต์คุณภาพ) ก่อนเปิด Travel Feed สาธารณะ — ถ้าไม่ถึง เลื่อน F-COM-02 ออกไปจน liquidity พอ (D-17)
+- **A-11 (V3.1):** โรงแรม direct contract ยอมรับเงื่อนไข **settle-on-check-in** (หรือมัดจำบางส่วน) แลกกับการที่เราการันตีจ่ายเมื่อแขกมาถึงจริง (ลดความเสี่ยง no-show ฝั่งโรงแรม) — ถ้าโรงแรมส่วนใหญ่ยืนยันต้องรับเงินล่วงหน้า ให้คง settle ตามรอบสำหรับรายนั้น และจำกัด Guarantee เป็น "คืนเงินจาก balance เราเอง" (ยังทำได้ แต่ความเสี่ยงเงินทุนหมุนเวียนสูงขึ้น — ผูก OQ-18)
+- **A-12 (V3.1):** acquirer ไทยให้รับ DuitNow ได้ใน V1 และ UPI ได้ใน V2 ในเงื่อนไขค่าธรรมเนียมที่รับได้ (OQ-19) — ถ้าไม่ได้ corridor นั้นยังเปิดได้ด้วยบัตร/ภาษา/คอนเทนต์ก่อน แล้วเติม Local QR ภายหลัง (payment ไม่ block การเปิด corridor)
 
-**Open Questions:** ดู [README §6](../README.md#6-open-questions-register) — เพิ่มใน V3: OQ-13 (AI cost), OQ-14 (points/e-money), OQ-15 (transport license), OQ-16 (UGC moderation), OQ-17 (LINE bot)
+**Open Questions:** ดู [README §6](../README.md#6-open-questions-register) — V3: OQ-13 (AI cost), OQ-14 (points/e-money), OQ-15 (transport), OQ-16 (UGC), OQ-17 (LINE bot) · **V3.1: OQ-18 (escrow/Guarantee กฎหมาย+PSP+supplier), OQ-19 (Local QR rails), OQ-20 (wellness vertical)**
 
 ---
 
@@ -411,6 +439,8 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | F-AI-05 | **Ops Copilot** | ใน F-ADM: สรุปเคส CONFIRM_FAILED/refund queue เป็นภาษาคน + เสนอ next action ตาม SOP, ร่างข้อความตอบลูกค้า (**คนกดส่งเสมอ**), แปล/สรุป special requests ส่งโรงแรม · ✓ ทุก action ที่ AI เสนอ ต้องเป็น action ที่มีปุ่มอยู่แล้วใน console (ไม่มี privileged path ใหม่) | V1 (สรุป+ร่าง) → V2 (ครบ) |
 | F-AI-06 | **Creator Content Kit** | จาก trip ที่ COMPLETED ของ creator: ร่างแคปชัน + เลือกรูป + การ์ดแชร์พร้อมลิงก์ ref ของตัวเอง · ผู้ใช้แก้ได้ก่อนโพสต์/แชร์ · ติดป้ายตาม C-UGC-04 อัตโนมัติ | V2 |
 | F-AI-07 | **AI Moderation Assist** | pre-screen Community Post/comment/รูป → risk score + เหตุผล → คิว F-ADM-14 (สูง = ซ่อนไว้ก่อน, ต่ำ = ผ่าน + สุ่มตรวจ) · ✓ ไม่มี auto-ban โดยไม่มีคนยืนยัน | V2 |
+| **F-AI-08 (V3.1)** | **Travel SOS (crisis tier)** | Voy ตรวจจับเหตุฉุกเฉินสูง (เช็คอินไม่ได้, ตกค้าง, ห้องไม่ตรงปก, ความปลอดภัย) → จัด session เป็น **crisis** → routing ด่วนไปคนจริงในภาษา corridor (ข้าม bot loop ทันที — ไม่ใช่ handoff ปกติ) + เปิด **Disruption case (F-GRT-03)** ให้ ops กดคืนเงิน/จองใหม่ได้เลย · ปุ่ม SOS ตรงในหน้า booking/voucher ระหว่างเดินทาง · ✓ เวลาถึงคนจริง < 60 วินาที (เวลาทำการ corridor) · ✓ คนที่รับมี pre-authorized authority คืนเงิน/จองใหม่ในวงเงินนโยบาย (RBAC — ADR-09) ไม่ต้องรอ supplier (D-23, M-25) | **V1** (พร้อม corridor + Guarantee) |
+| **F-AI-09 (V3.1)** | **Price Confidence (Voy)** | Voy แนะนำวัน off-peak ที่ถูกกว่าจากปฏิทินราคา (รับพฤติกรรมจองล่วงหน้า 83 วัน + หา off-peak) · **Price-drop watch:** ถ้าราคา product เดิมตกหลังจอง (refundable) ภายในกรอบเวลา → คืนส่วนต่างเป็น **Voy Points อัตโนมัติ** (reuse F-LOY ledger — BR-PTS) · ✓ ทุกตัวเลขมาจาก price cache จริง (BR-AI-02) ไม่ใช่โมเดลเดา | V2 |
 
 ### 18.2 Business Rules (BR-AI)
 
@@ -418,7 +448,7 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 |----|------|
 | BR-AI-01 | **ระบุตัวเสมอ:** ทุก surface ของ Voy แสดงชัดว่าเป็น AI (ชื่อ + ป้าย) + ลิงก์คำอธิบายการใช้ข้อมูล (C-AI-01) |
 | BR-AI-02 | **Grounding บังคับ:** ข้อมูลที่กระทบการตัดสินใจซื้อ (ราคา, นโยบาย, เงื่อนไข, availability) ต้องมาจาก structured data / live API เท่านั้น — render เป็น component ฝั่งระบบ ไม่ใช่ข้อความที่โมเดลแต่ง · ไม่มีข้อมูล = ตอบว่าไม่ทราบ + เสนอ handoff — **ห้ามเดา** |
-| BR-AI-03 | **Human Handoff:** ปุ่ม "คุยกับคน" ≤ 1 แตะ ทุกจังหวะของบทสนทนา · ส่ง transcript + booking context ครบ (ลูกค้าไม่ต้องเล่าซ้ำ — แก้ P-13) · SLA แสดงชัด: เวลาทำการ < 5 นาที / นอกเวลา แจ้งเวลาคาด · bot ตอบไม่ตรงคำถาม 2 ครั้งติด → เสนอ handoff เองโดยไม่ต้องขอ |
+| BR-AI-03 | **Human Handoff:** ปุ่ม "คุยกับคน" ≤ 1 แตะ ทุกจังหวะของบทสนทนา · ส่ง transcript + booking context ครบ (ลูกค้าไม่ต้องเล่าซ้ำ — แก้ P-13) · SLA แสดงชัด: เวลาทำการ < 5 นาที / นอกเวลา แจ้งเวลาคาด · bot ตอบไม่ตรงคำถาม 2 ครั้งติด → เสนอ handoff เองโดยไม่ต้องขอ · **(V3.1) Crisis tier (F-AI-08): เหตุฉุกเฉินสูง → routing ด่วน < 60 วินาที + คนมี pre-authorized refund/rebook authority — ข้าม bot loop ทันที ไม่นับ 2 ครั้ง** |
 | BR-AI-04 | **AI ไม่แตะเงิน/state สำคัญ:** tool ที่ Voy เรียกได้ = read + สร้าง draft (search, quote, สร้าง Trip Plan, เตรียมตะกร้า) เท่านั้น · จ่ายเงิน/confirm/cancel/refund ต้องเป็นผู้ใช้กดใน UI ปกติ หรือ ops กดใน console — **ไม่มี tool พวกนี้ให้ AI เรียกแม้แต่ใน prompt** |
 | BR-AI-05 | **ข้อมูลแชท:** chat log = ข้อมูลส่วนบุคคล — retention/consent/DSR ตาม C-AI-02 · ส่งให้ LLM provider เท่าที่จำเป็น + มี DPA + opt-out จาก training (ADR-17) |
 | BR-AI-06 | **Cost guard:** เพดาน token ต่อ session + ต่อวัน (config) · แตะเพดาน → จำกัดเหลือ Support Bot โหมดสั้น/FAQ + แจ้งทีม (kill switch ใน F-ADM-15) · ต้นทุน AI รายวันขึ้น dashboard F-ADM-08 (A-08, OQ-13) |
@@ -498,6 +528,7 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | F-TRP-02 | **Concierge-assisted Builder** | ใน Trip Builder มี Voy: "จัด 3 วัน 2 คืนเชียงใหม่ งบ 8,000 สายธรรมชาติ" → draft Trip Plan จาก inventory จริง (tool-use — BR-AI-04: แค่ draft ไม่จอง) → ผู้ใช้แก้/สลับ/ลบได้ทุกชิ้น · ✓ ทุกรายการใน draft กดดูหน้า product จริงได้ | V1 |
 | F-TRP-03 | **Transfer vertical** | Private transfer/รถตู้พร้อมคนขับ ผูกกับ Trip Plan: route (สนามบิน↔โรงแรม, ระหว่างเมือง), vehicle class, จำนวนคน+กระเป๋า · supply = operator สัญญาตรงมีใบอนุญาตขนส่ง (C-TRN-01, doc 04 Part D) · on-request + SLA สั้น → instant เมื่อ operator ใช้ Extranet · **ขายเฉพาะใน Trip Plan — ไม่มีหน้าค้นหาเดี่ยว** (คุม scope ตาม D-18) | V2 |
 | F-TRP-04 | **Restaurant vertical** | จองโต๊ะ (Session ภายใน — allotment) หรือ dining voucher ของร้านพันธมิตร · โผล่ใน Trip Plan + หน้า destination · voucher QR redeem แบบ F-TUR-05 | V2 |
+| **F-TRP-05 (V3.1)** | **Travel Essentials bundling** | add-on **opt-in** ใน Trip Plan/หลังจอง: **eSIM** (สแกนเปิดใช้ทันที) + **บัตรคมนาคม** (BTS Rabbit/MRT — รับที่สนามบินหรือ voucher) — hook product มาร์จิ้นสูง แก้ last-mile (จากวิจัย) · เข้าระบบเป็น product type ผ่าน F-ADM-07 + adapter เดิม (ADR-21) · ✓ ไม่ pre-tick (UX-PR-04) · ✓ ไม่มี FX แฝง (ราคา THB) | V2 |
 
 ### 21.2 Business Rules (BR-TRP)
 
@@ -508,3 +539,36 @@ depends_on: [README.md, 05-THAI-MARKET-COMPLIANCE.md]
 | BR-TRP-03 | หลังจ่าย: confirm ราย item (saga ต่อ item) — item ใด CONFIRM_FAILED ถาวร = refund เฉพาะ item นั้น + item อื่นคงอยู่ + แจ้งตัวเลือก (ขยาย adversarial #3) |
 | BR-TRP-04 | นโยบายยกเลิกแสดงราย item (ไม่มี "นโยบายรวม" ที่คลุมเครือ) — ยกเลิกบางชิ้นได้ตามสิทธิ์ของชิ้นนั้น |
 | BR-TRP-05 | Trip Plan ที่มีห้องพัก + กิจกรรม/transfer = แพ็กเกจนำเที่ยวตามกฎหมาย (C-TRN-02/C-LIC-04) — แสดงเลขใบอนุญาตนำเที่ยวบนหน้า Trip Plan และ voucher เสมอ |
+
+---
+
+## 22. Asiavoy Guarantee (F-GRT) — เงินปลอดภัยจนได้ใช้บริการจริง [V3.1 ใหม่ — D-21]
+
+> **โจทย์ (จากงานวิจัยคู่แข่ง RP-1/RP-3/RP-5):** Pain ที่เจ็บที่สุดของ OTA เดิมคือ "วังวนคืนเงินสามเส้า" — ลูกค้าถูกจับเป็นตัวประกันระหว่าง OTA (ที่จ่าย supplier ไปแล้ว) กับ supplier นานเป็นสัปดาห์ · **Asiavoy แก้ที่ราก:** ไม่ปล่อยเงินให้ supplier จนกว่าลูกค้าจะเช็คอินจริง → เมื่อเกิดปัญหา เราคืนเงิน/จองใหม่ฝ่ายเดียวได้ทันทีเพราะเงินยังอยู่กับเรา
+>
+> **ทำไมคู่แข่งลอกไม่ได้:** เขาเป็น reseller/merchant-VCC ที่จ่าย supplier ล่วงหน้าไปแล้ว — โครงสร้างเงินของเขาทำ settle-on-check-in ไม่ได้ · เราทำได้เพราะเป็น **direct contract + merchant of record** (D-09/D-12) อยู่แล้ว — แค่เปลี่ยน*จังหวะ* settle
+>
+> **ขอบเขตที่ไม่ใช่ (สำคัญเชิงกฎหมาย):** ไม่ใช่ผลิตภัณฑ์ประกัน (ห้ามเรียก "insurance") · เราไม่เป็น escrow agent อิสระ — เงินไหลผ่าน PSP ที่มี license เราควบคุมแค่จังหวะ capture/settle (C-PAY-10, OQ-18)
+
+### 22.1 Feature Specs (F-GRT)
+
+| ID | Feature | สเปกย่อ + เกณฑ์ตรวจรับ | Phase |
+|----|---------|--------------------------|-------|
+| F-GRT-01 | **Settle-on-Check-in (escrow timing)** | จังหวะปลดเงินให้ Supplier = เมื่อ Check-in Verification สำเร็จ (F-GRT-02) · **บัตร: authorize ตอนจอง → capture ตอนเช็คอิน** (refundable rate — ลูกค้ายังไม่ถูกตัดเงินจนได้บริการ; non-refundable capture ตอนจองแต่ Guarantee ยังครอบ disruption) · **PromptPay: เงินเข้า merchant account ตอนจอง (เพิกถอนไม่ได้) → settle Supplier ตอนเช็คอิน** · method-dependent ตาม saga ADR-03 · ✓ ไม่มีกรณี supplier ได้เงินก่อนแขกเช็คอิน (ยกเว้นเงื่อนไขสัญญาเฉพาะที่ตกลง) · ✓ ทุกการเปลี่ยนสถานะ settlement มี ledger (NFR-08) | **V1** (MVP: settle ตามรอบเดิมไปก่อน — เปิด F-GRT เมื่อ OQ-18 ตอบ) |
+| F-GRT-02 | **Check-in Verification** | ยืนยันเช็คอินสำเร็จเป็น trigger ปลดเงิน — ช่องทาง: (ก) supplier สแกน/ยืนยัน voucher ผ่าน Extranet (F-EXT-03) (ข) ลูกค้าสแกน QR ที่ property (ค) auto-confirm เมื่อเลยเวลาเช็คเอาท์โดยไม่มี disruption report · ✓ ไม่มี false-release: ถ้าไม่มีการยืนยัน → ค้างที่เราจน auto-confirm window | V1 |
+| F-GRT-03 | **Disruption Compensation Engine** | ลูกค้า/ops เปิด Disruption case (โรงแรมหาการจองไม่เจอ/ห้องไม่ตรงปก/overbook/รอบยกเลิก) + แนบหลักฐาน (รูป/พิกัด) → Voy + ops ประเมิน → **คืนเงินเต็ม หรือ จองที่ใหม่ระดับเดียวกันให้ทันที โดยไม่ต้องรอ Supplier อนุมัติ** (เพราะเงินยังไม่ถูก settle — F-GRT-01) · ผูกกับ Travel SOS (F-AI-08) สำหรับเคสวิกฤตหน้างาน · ทุก action มี audit log + เข้าคิว F-ADM-04/03 · ✓ median เวลาแก้ disruption ที่หน้างาน < เวลาที่กำหนด (M-23) | V1 |
+| F-GRT-04 | **Asiavoy Guarantee (consumer-facing) + Trip Protection** | หน้า/ป้าย "Asiavoy Guarantee" อธิบายคำสัญญาเป็นภาษาคน (เงินปลอดภัยจนเช็คอิน + คืนเงิน/จองใหม่เมื่อมีปัญหา) บน product/checkout/voucher · **Trip Protection (map RP-2):** ใน Trip Plan หลายชิ้น — ชิ้นที่ disrupt ถูกชดเชย + ระบบเตือน/เสนอปรับชิ้นที่ผูกพัน (เช่น transfer ที่ผูกกับรอบทัวร์ที่ยกเลิก) · ✓ ถ้อยคำผ่าน legal — ไม่ใช้คำว่า "ประกัน" (C-PAY-10) | V1 (badge) → V2 (Trip Protection เต็ม) |
+
+### 22.2 Business Rules (BR-GRT)
+
+| ID | Rule |
+|----|------|
+| BR-GRT-01 | **เงินไม่ปล่อยจนเช็คอิน:** settle Supplier เกิดหลัง Check-in Verification เท่านั้น (ยกเว้นเงื่อนไขสัญญาเฉพาะรายที่ตกลงเป็นลายลักษณ์อักษร — เช่น มัดจำบางส่วน) · ทุก exception บันทึกในสัญญา supplier + ledger |
+| BR-GRT-02 | **Disruption resolution ฝ่ายเดียวได้:** เมื่อเงินยังไม่ settle เรามีสิทธิ์คืนเงิน/จองใหม่โดยไม่ต้องรอ supplier — แต่ยังต้อง cancel ที่ supplier ตามจริงเพื่อปิด inventory (เหมือน BR-CXL-05 แต่ refund ไม่ถูก block โดยสถานะ supplier) |
+| BR-GRT-03 | **กัน false claim:** disruption ต้องมีหลักฐาน (รูป/พิกัด/เวลา) · pattern จองแล้วเคลม disrupt ซ้ำๆ → flag + คิวตรวจ (เหมือน BR-AFF-04) · supplier ที่ถูก disrupt บ่อยผิดปกติ → review (กระทบ direct contract) |
+| BR-GRT-04 | **ไม่ใช่ประกัน/ไม่ใช่ escrow business:** Guarantee = นโยบายชดเชยบริการของเราเอง ทุนจาก margin/operating · ดำเนินผ่าน PSP ที่มี license — เราไม่ถือเงินในฐานะ escrow agent (C-PAY-10) · การสื่อสารห้ามใช้คำว่า "ประกัน/insurance/ATOL" |
+| BR-GRT-05 | **Points/Coupon ใน booking ที่ disrupt:** คืนตามหลัก BR-CXL-06/BR-PTS-06 (คืน points เข้าบัญชี + คืนเงินส่วนที่จ่ายจริง) |
+
+### 22.3 Phase note
+
+MVP เดินด้วย settle ตามรอบเดิม (ADR-04) + refund saga ที่มีอยู่ (F-CORE-17) ไปก่อน — **เปิด F-GRT เต็มใน V1 หลัง OQ-18 ตอบ** (กฎหมาย + PSP delayed-capture + supplier ยอมรับ settle-on-check-in) · โครงสร้าง state/ledger/Check-in Verification เขียนเตรียมได้ตั้งแต่ MVP เพื่อไม่ต้อง retrofit

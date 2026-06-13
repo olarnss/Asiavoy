@@ -1,11 +1,11 @@
 ---
-version: 3.0.0
+version: 3.1.0
 status: Draft
-last_updated: 2026-06-12
+last_updated: 2026-06-13
 depends_on: []
 ---
 
-# Asiavoy — เอกสารโปรเจกต์ (Phase 0, V3)
+# Asiavoy — เอกสารโปรเจกต์ (Phase 0, V3.1)
 
 > **Asiavoy** — แพลตฟอร์ม OTA จากไทยที่ออกแบบเพื่อเติบโตสู่ระดับเอเชีย ครอบคลุม **โรงแรม + ทัวร์/กิจกรรม** (V2 ของระบบ: + transfer/ร้านอาหารในบริบททริป) รองรับ**หลายภาษาของนักท่องเที่ยว** (ไทย/อังกฤษ → จีน → ญี่ปุ่น/เกาหลี แบบ phased ตาม D-14) ด้วยโมเดลรายได้ **Net Rate + Markup** — จุดยืนของแบรนด์ V3: **"OTA ที่ไม่มีลูกเล่นหลอกลวง — และตอบแทนของจริง"**: ราคาที่เห็น = ราคาที่จ่าย, ไม่มี fake urgency, คืนเงินไว, ซัพพอร์ตเป็นภาษาของลูกค้า, แต้มที่มูลค่าเป็นบาทจริง, และ **AI ที่ตอบจากข้อมูลจริง จองได้จริง ส่งต่อคนได้เสมอ**
 >
@@ -14,6 +14,8 @@ depends_on: []
 **สถานะปัจจุบัน:** Phase 0 — Documentation V3 | ชื่อแพลตฟอร์ม: **Asiavoy** (ล็อกแล้ว — D-08) | Xcaliber ถูกตัดออกจาก scope แล้ว (D-12) — ไฟล์ `Xcaliber_2026.pdf` เก็บเป็นข้อมูลอ้างอิงประวัติศาสตร์เท่านั้น
 
 **V3 Changelog (2026-06-12):** ① **Voy AI family** (D-16): Support Bot ใน MVP → Concierge เต็มใน V1 → Listing Assistant (โรงแรม) + Ops Copilot (แอดมิน) + Content Kit (creator) — killing feature ที่ ground บน structured data + REST contract เดิม ② **Honest Rewards** (D-15 — supersede non-goal เดิมเรื่อง gamification): Voy Points (1 Point = 1 บาท) ใน MVP, Travel Stamps + Member Tiers ใน V1 ③ **Creator Program** (D-20): ลูกค้า→Affiliate 1 คลิก + Commission Tier ตามผลงาน (ยังคง single-tier ตาม D-10) ④ **Community** (D-17): Share Card (V1) → Travel Feed + Like/Comment/Follow (V2) — โพสต์จาก booking ที่เดินทางจริงเท่านั้น ⑤ **Trip Builder** (D-18): Trip Plan โรงแรม+ทัวร์ (V1) → เพิ่ม vertical transfer/ร้านอาหาร (V2) ⑥ **Mobile path** (D-19): PWA เต็มรูป (V1) → React Native app (V2+) ⑦ ยกเครื่อง doc 02 เป็น UX/UI strategy เต็ม: design tokens, performance budget, SEO architecture, AI UX — ที่มา: `docs/brainstorms/2026-06-12-asiavoy-v3-feature-ideas.md`
+
+**V3.1 Changelog (2026-06-13) — จากงานวิจัยคู่แข่ง `Asian_OTA_Competitive_Analysis.docx`:** ⑧ **Asiavoy Guarantee** (D-21, F-GRT, ADR-22): escrow/settle-on-check-in + Check-in Verification + Disruption Compensation Engine — แก้ "วังวนคืนเงินสามเส้า" (RP-1/RP-3/RP-5) ที่รากด้วยการถือเงินจนเช็คอินจริง (คู่แข่งทำไม่ได้เพราะเป็น reseller) ⑨ **Pay Like a Local + แก้ลำดับ Corridor** (D-22, ADR-23): QR ข้ามพรมแดน DuitNow/QRIS/PayNow/UPI + True Price (RP-4) · **มาเลเซีย (#1, 4.5M) + อินเดีย (โตเร็วสุด +17%) ขึ้นมาคู่จีน (ลด 34%)** — supersede ลำดับภาษาใน D-14 ⑩ **Travel SOS** (D-23, F-AI-08): ยกระดับ Human Handoff เป็น crisis tier <60 วินาที + คนมีอำนาจคืนเงิน/จองใหม่ ⑪ backlog: Travel Essentials (eSIM/transit — F-TRP-05), Verified Wellness (vertical margin สูง), Price Confidence (off-peak + price-drop → Points) — ที่มา: `docs/brainstorms/2026-06-13-asiavoy-killing-features-from-competitive-research.md`
 
 ---
 
@@ -44,7 +46,9 @@ depends_on: []
 | Community/Feed มีกติกาอะไร moderation ยังไง | `01-PRD.md` §20 (F-COM, BR-COM) + ADR-19 + `05` C-UGC |
 | Trip Builder จองหลายอย่างพร้อมกันยังไง | `01-PRD.md` §21 (F-TRP) + ADR-21 |
 | Markup คิดยังไง ใครตั้งค่าได้ | `01-PRD.md` §8 (BR-MKP-xxx) |
-| จ่ายเงินด้วยอะไรได้บ้าง flow เป็นยังไง | `01-PRD.md` §9 + `03-ARCHITECTURE.md` ADR-03/ADR-04 |
+| จ่ายเงินด้วยอะไรได้บ้าง flow เป็นยังไง | `01-PRD.md` §9 + `03-ARCHITECTURE.md` ADR-03/ADR-04/ADR-23 |
+| เงินลูกค้าปลอดภัยยังไง / คืนเงินไม่ต้องรอ supplier | `01-PRD.md` §22 (F-GRT) + `03-ARCHITECTURE.md` ADR-22 + `05` C-PAY-10 |
+| รองรับตลาด/วิธีจ่ายของมาเลย์/อินเดีย/จีนยังไง | `01-PRD.md` §9 + F-CORE-07 + `03-ARCHITECTURE.md` ADR-23 + D-22 |
 | ถ้า supplier ล่มกลางทางจะเกิดอะไรขึ้น | `03-ARCHITECTURE.md` ADR-03 (saga) + `02-UX-STRATEGY.md` §3.5 (error states) |
 | หน้าจอไหนต้องมีบ้าง วาง layout ยังไง | `02-UX-STRATEGY.md` §5 |
 | Design system / tokens / ฟอนต์ / สี ใช้อะไร | `02-UX-STRATEGY.md` §1.1 (Design System Foundation) |
@@ -69,15 +73,15 @@ depends_on: []
 
 | ไฟล์ | Version | Status |
 |------|---------|--------|
-| `PROPOSAL.md` (+ ฉบับ Word V3) | 3.0.0 | For Executive Review |
-| `README.md` | 3.0.0 | Draft — รอ review เจ้าของโปรเจกต์ |
-| `docs/01-PRD.md` | 3.0.0 | Draft — เพิ่ม F-AI/F-LOY/F-COM/F-TRP แล้ว |
-| `docs/02-UX-STRATEGY.md` | 3.0.0 | Draft — ยกเครื่องเป็น UX/UI strategy เต็ม |
-| `docs/03-ARCHITECTURE.md` | 3.0.0 | Draft — เพิ่ม ADR-17..21 + AI architecture |
-| `docs/04-SUPPLIER-INTEGRATION.md` | 3.0.0 | Draft — เพิ่ม AI-assisted onboarding + Part D |
-| `docs/05-THAI-MARKET-COMPLIANCE.md` | 3.0.0 | Draft — เพิ่ม C-AI/C-LOY/C-UGC/C-TRN (รายการ `[ที่ปรึกษา]` รอ legal/accountant) |
+| `PROPOSAL.md` (+ ฉบับ Word V3) | 3.1.0 | For Executive Review |
+| `README.md` | 3.1.0 | Draft — รอ review เจ้าของโปรเจกต์ |
+| `docs/01-PRD.md` | 3.1.0 | Draft — เพิ่ม F-AI/F-LOY/F-COM/F-TRP แล้ว |
+| `docs/02-UX-STRATEGY.md` | 3.1.0 | Draft — ยกเครื่องเป็น UX/UI strategy เต็ม |
+| `docs/03-ARCHITECTURE.md` | 3.1.0 | Draft — เพิ่ม ADR-17..21 + AI architecture |
+| `docs/04-SUPPLIER-INTEGRATION.md` | 3.1.0 | Draft — เพิ่ม AI-assisted onboarding + Part D |
+| `docs/05-THAI-MARKET-COMPLIANCE.md` | 3.1.0 | Draft — เพิ่ม C-AI/C-LOY/C-UGC/C-TRN (รายการ `[ที่ปรึกษา]` รอ legal/accountant) |
 
-> Consistency pass V1 2026-06-11: glossary lint ✅ · V2 pass 2026-06-12 ✅ · **V3 pass 2026-06-12:** ทุก F-xxx ใหม่มี module เจ้าของ · D-15 supersede non-goal เดิมอย่างเป็นทางการ · compliance ใหม่ 15 ข้อ map ครบ · adversarial scenarios เพิ่มเป็น 18 ข้อ
+> Consistency pass V1 2026-06-11: glossary lint ✅ · V2 pass 2026-06-12 ✅ · V3 pass 2026-06-12 ✅ · **V3.1 pass 2026-06-13:** F-GRT/F-AI-08 มี module เจ้าของ · D-21/22/23 + ADR-22/23 อ้างถึงกันครบ · corridor D-22 supersede ลำดับ D-14 (settle THB คงเดิม) · compliance C-PAY-10/11 + C-MED-01 map ครบ · adversarial scenarios เพิ่มเป็น 21 ข้อ
 
 ---
 
@@ -169,6 +173,15 @@ PaiNai (ไปไหน) · JongLoei (จองเลย) · TiewDee (เที�
 | **Trip Builder** (V3) | เครื่องมือประกอบ Trip Plan (มี Voy Concierge ช่วยร่าง) | trip planner |
 | **Listing Assistant** (V3) | Voy ฝั่ง Supplier ใน Extranet: ช่วยสร้างคำบรรยาย/content หลายภาษาจาก structured facts + รูป (เข้าคิว review เสมอ) | — |
 | **Ops Copilot** (V3) | Voy ฝั่งแอดมิน: สรุปคิว/เคส, ร่างข้อความให้คนตรวจก่อนส่ง | — |
+| **Asiavoy Guarantee** (V3.1) | คำสัญญาของแพลตฟอร์ม: เงินลูกค้าปลอดภัยจนกว่าจะได้ใช้บริการจริง — ประกอบจาก escrow/settle-on-check-in + Check-in Verification + Disruption Compensation · **เป็นนโยบายชดเชยของเราเอง ไม่ใช่ผลิตภัณฑ์ประกัน** (C-PAY-10) | ประกัน, insurance¹³ |
+| **Settle-on-Check-in** (V3.1) | จังหวะปลดเงินให้ Supplier เมื่อยืนยันเช็คอินจริง (ไม่ใช่จ่ายล่วงหน้า/ตามรอบเสมอ) — บัตร: authorize→capture ตอนเช็คอิน · PromptPay: ถือใน merchant account→settle ตอนเช็คอิน (ADR-22) | escrow agent¹⁴ |
+| **Check-in Verification** (V3.1) | การยืนยันว่าลูกค้าเช็คอินสำเร็จ (สแกน QR ที่ property ผ่าน Extranet F-EXT-03 / ยืนยันโดย supplier) — เป็น trigger ปลดเงิน | — |
+| **Disruption** (V3.1) | เหตุการณ์ที่บริการไม่เป็นไปตามจอง (โรงแรมหาการจองไม่เจอ, ห้องไม่ตรงปก, overbook, รอบทัวร์/รถยกเลิก) | — |
+| **Disruption Compensation** (V3.1) | การชดเชยอัตโนมัติเมื่อเกิด Disruption: คืนเงินเต็ม/จองที่ใหม่ระดับเดียวกัน **โดยไม่ต้องรอ Supplier อนุมัติ** (ทำได้เพราะเงินยังอยู่กับเรา — F-GRT-03) | — |
+| **Travel SOS** (V3.1) | โหมดวิกฤตของ Voy: ตรวจจับเหตุฉุกเฉินสูง → routing ด่วนไปคนจริงในภาษา corridor + คนมีอำนาจคืนเงิน/จองใหม่ทันที (F-AI-08) | — |
+| **True Price** (V3.1) | ราคาที่ชำระ = ราคาที่แสดง โดยไม่มีค่าแปลงสกุล/FX แฝง — ทำได้ด้วย Local QR rail + ชาร์จ THB ที่อัตราเครือข่ายจริง | — |
+| **Local QR / Cross-border QR** (V3.1) | การจ่ายผ่านเครือข่าย QR ท้องถิ่น (PromptPay·DuitNow·QRIS·PayNow·UPI) ผ่าน acquirer ไทยที่มี license — settle THB เสมอ | — |
+| **Corridor (V3.1 ขยาย)** | ตลาดต้นทางที่เปิดเป็นชุด: ภาษา + วิธีจ่าย local + ตัวกรองเชิงวัฒนธรรม + ซัพพอร์ต (เช่น corridor มาเลเซีย = ms-MY + DuitNow + แพ็กเกจ weekend) | — |
 
 ¹ "Partner" สงวนไว้ใช้กับความสัมพันธ์ทางธุรกิจทั่วไปเท่านั้น ในเชิงระบบ/ข้อมูลให้ใช้ Supplier
 ² "Commission" เดี่ยวๆ ใช้ได้เฉพาะเมื่อพูดถึงโมเดลค่าคอมมิชชันของ OTA อื่นจริงๆ ห้ามใช้แทน Markup ของเรา — ค่าตอบแทน Affiliate ให้เขียนเต็มว่า "Affiliate Commission" เสมอ
@@ -182,6 +195,8 @@ PaiNai (ไปไหน) · JongLoei (จองเลย) · TiewDee (เที�
 ¹⁰ ใน UI/เอกสาร เรียกชื่อ "Voy" หรือระบุบทบาท (Support Bot / Voy Concierge) — คำว่า "chatbot" ใช้ได้เฉพาะตอนพูดถึง chatbot ของ OTA อื่น
 ¹¹ "Badge" สงวนไว้สำหรับ UI badge (เช่น RateBadge, ScarcityBadge) — ตราสะสมของผู้ใช้เรียก Travel Stamp เท่านั้น
 ¹² "Itinerary" = กำหนดการภายในทัวร์เดียว (F-TUR-01) · "Package" สงวนไว้สำหรับ product แบบ bundle ที่ขายเป็นชิ้นเดียว (V2 เดิม) · แผนที่ลูกค้าประกอบเองเรียก Trip Plan
+¹³ ห้ามเรียก Asiavoy Guarantee ว่า "ประกัน/insurance" ในเอกสาร/UI/การตลาด — เป็นนโยบายชดเชยบริการของเราเอง ไม่ใช่ผลิตภัณฑ์ประกันที่อยู่ใต้กฎหมายประกันภัย (C-PAY-10)
+¹⁴ ในเชิงกฎหมายเราไม่ใช่ "escrow agent" อิสระ — เงินไหลผ่าน PSP ที่มี license (C-PAY-01) เราควบคุมแค่จังหวะ capture/settle · ในเอกสารใช้ "settle-on-check-in" หรือ "ถือเงินจนเช็คอิน" ไม่ใช้ "escrow business"
 
 ---
 
@@ -211,6 +226,9 @@ PaiNai (ไปไหน) · JongLoei (จองเลย) · TiewDee (เที�
 | D-18 | **(V3) Trip Builder + vertical expansion:** Trip Plan (โรงแรม+ทัวร์) + Concierge ช่วยร่าง (V1) → เพิ่ม **private transfer พร้อมคนขับ** และ **ร้านอาหาร** (V2) ผ่าน canonical model/adapter เดิม · จองทั้งชุด = 1 Booking หลาย Booking Item · **standalone เช่ารถ/เที่ยวบิน/รถไฟ ยังเป็น non-goal** | คำสั่งเจ้าของโปรเจกต์: customize trip ครบ รถ+โรงแรม+ร้านอาหาร · เข้าเป็น "ชิ้นส่วนของทริป" ใช้ demand ที่มีอยู่ ไม่ต้องสร้าง vertical demand ใหม่ · Booking↔Booking Item รองรับอยู่แล้วเชิงโครงสร้าง | 2026-06-12 |
 | D-19 | **(V3) Mobile path:** Responsive web 390px-first (MVP) → PWA installable เต็มรูป + web push (V1) → React Native/Expo app (V2+) แชร์ design tokens + OpenAPI-generated client · NFR-09 (ราคา web = app) บังคับตลอด | D-03 + ADR-08 เตรียมทางไว้แล้ว · PWA ให้ 80% ของคุณค่า app ที่ 20% ของต้นทุน · app จริงเปิดเมื่อ retention/notification ต้องการ | 2026-06-12 |
 | D-20 | **(V3) Creator pipeline:** สมาชิกเปิดเป็น Affiliate ได้ 1 คลิก (KYC เมื่อจะ payout) + **Commission Tier ตามผลงานตัวเอง** rolling 90 วัน (BR-TIER) · ยังคง single-tier เด็ดขาด (D-10/C-CP-06 ไม่เปลี่ยน) | คำสั่งเจ้าของโปรเจกต์: ยิ่งทำยอดมาก % ยิ่งสูง · ลด friction → ฐาน creator โตเป็นหลักพัน · tier จากผลงาน*ตัวเอง*ไม่ใช่การชวนต่อ จึงไม่แตะขอบเขตขายตรงหลายชั้น | 2026-06-12 |
+| D-21 | **(V3.1) Asiavoy Guarantee — escrow/settle-on-check-in + Disruption Compensation:** ถือเงินลูกค้า (ผ่าน PSP — บัตร: capture ตอนเช็คอิน · PromptPay: settle supplier ตอนเช็คอิน) → ปลดเงินให้ supplier เมื่อ Check-in Verification สำเร็จ · เกิด Disruption → คืนเงิน/จองใหม่ฝ่ายเดียวได้ทันที (F-GRT, ADR-22) · **เราไม่เป็น escrow agent อิสระ — ใช้ PSP ที่มี license** (C-PAY-10) · ปรับจังหวะ settle จาก ADR-04 "ตามรอบ" เป็น "เมื่อเช็คอิน" | คำสั่งเจ้าของโปรเจกต์ 2026-06-13 จากงานวิจัยคู่แข่ง: แก้ "วังวนคืนเงินสามเส้า" (RP-1/3/5) ที่ราก · เป็น moat เพราะคู่แข่งเป็น reseller ที่จ่าย supplier ไปแล้ว ทำตามไม่ได้ · reuse merchant-of-record model ที่มี (D-09) | 2026-06-13 |
+| D-22 | **(V3.1) แก้ลำดับ Corridor + Pay Like a Local:** ลำดับใหม่ตามข้อมูลตลาด 2025–26 — MVP ไทย/อังกฤษ (อังกฤษครอบ inbound ที่ใช้อังกฤษได้) → **V1 +มาเลเซีย (ms-MY+DuitNow, #1 4.5M) +จีน (zh-CN+Alipay/UnionPay, ยังใหญ่แม้ลด 34%)** → **V2 +อินเดีย (hi/en-IN+UPI, โตเร็วสุด +17%) +ญี่ปุ่น/เกาหลี (+JCB)** · เพิ่ม Local QR rails (DuitNow/QRIS/PayNow/UPI) + True Price (ADR-23) · "corridor" = ภาษา+จ่าย local+ตัวกรองวัฒนธรรม · **settle THB คงเดิม (D-14 หลักนี้ไม่เปลี่ยน — supersede เฉพาะลำดับภาษา)** | คำสั่งเจ้าของโปรเจกต์ 2026-06-13: ข้อมูลวิจัยขัดแผน D-14 ชัดเจน (มาเลย์/อินเดีย > จีน) · จีนลด 34% แต่แผนเดิมวางจีนก่อนและไม่มีมาเลย์/อินเดียเลย — แก้ FX แฝง (RP-4) + จับ 2 ตลาดที่โตจริง | 2026-06-13 |
+| D-23 | **(V3.1) Travel SOS — crisis tier บน Voy:** Voy ตรวจจับเหตุฉุกเฉินสูง (เช็คอินไม่ได้/ตกค้าง/ความปลอดภัย) → routing ด่วน <60 วินาทีไปคนจริงในภาษา corridor + **คนมี pre-authorized authority คืนเงิน/จองใหม่ในวงเงินตามนโยบาย** (F-AI-08, ขยาย BR-AI-03 + RBAC ADR-09) | คำสั่งเจ้าของโปรเจกต์ 2026-06-13: วิจัยชี้ Human-in-the-Loop 60 วิ + อำนาจคืนเงิน เป็นจุดที่เจ้าตลาด (เช่น Trip.com SOS) ทำ — เราต้องมีหรือดีกว่า · ทำได้เพราะ KF-1 ถือเงินไว้ → คนตัดสินใจได้โดยไม่รอ supplier | 2026-06-13 |
 
 ---
 
@@ -235,6 +253,9 @@ PaiNai (ไปไหน) · JongLoei (จองเลย) · TiewDee (เที�
 | OQ-15 | **(V3) Transport partner licensing:** รถตู้/รถรับส่งพร้อมคนขับต้องมีใบอนุญาตประเภทไหน (ขนส่ง/ป้ายเหลือง) + ประกันภัย + ความรับผิดของแพลตฟอร์ม `[ที่ปรึกษา]` | ที่ปรึกษากฎหมาย | ยังไม่เริ่ม | F-TRP-03 (V2) — ไม่ block MVP/V1 |
 | OQ-16 | **(V3) UGC moderation ops:** ใครตรวจ กี่คน SLA เท่าไร เกณฑ์ takedown + ภาระเก็บ log ตาม พ.ร.บ. คอมพิวเตอร์ฯ | เจ้าของโปรเจกต์ + legal | ยังไม่เริ่ม | เปิด Travel Feed (V2) |
 | OQ-17 | **(V3) LINE Messaging API สำหรับ Support Bot:** สถาปัตยกรรม webhook + ต้นทุนต่อข้อความเมื่อ bot ตอบใน LINE OA + ข้อจำกัด rich message | tech lead | ยังไม่เริ่ม | Support Bot ใน LINE OA (V1) — MVP เป็น web widget ก่อน |
+| OQ-18 | **(V3.1) Escrow/settle-on-check-in — กฎหมาย + PSP + supplier:** (ก) การถือเงิน + เลื่อน settle supplier + ทำการตลาด "Guarantee" เข้าข่ายธุรกิจ payment/escrow/ค้ำประกันที่ต้องขอ license หรือไม่ และ "Guarantee" ต้องไม่ถูกตีเป็น "ประกัน" `[ที่ปรึกษา]` (ข) PSP รองรับ delayed capture (บัตร) + hold/settle ตามเวลา (PromptPay) ไหม (ค) โรงแรมยอมรับเงื่อนไข settle-เมื่อเช็คอิน (กระแสเงินสด) ไหม | ที่ปรึกษากฎหมาย + เจ้าของโปรเจกต์/PSP + BD | ยังไม่เริ่ม | เปิด F-GRT จริง — โครงสร้าง state/ledger เขียนได้ก่อน (C-PAY-10) |
+| OQ-19 | **(V3.1) Local cross-border QR rails:** acquirer/aggregator ไทยรายใดให้รับ DuitNow/QRIS/PayNow/UPI สำหรับ merchant ไทย, ค่าธรรมเนียม, รอบ settle (THB), ข้อกำหนด reconciliation | เจ้าของโปรเจกต์/PSP | ยังไม่เริ่ม | เปิด corridor มาเลย์/อินเดีย (V1–V2) — ไม่ block MVP (C-PAY-11) |
+| OQ-20 | **(V3.1) Verified Wellness/Medical vertical:** กฎหมายโฆษณา/ตัวกลางบริการการแพทย์, เกณฑ์รับรอง partner, ความรับผิด, การห้ามให้คำแนะนำทางการแพทย์ `[ที่ปรึกษา]` | ที่ปรึกษากฎหมาย + BD | ยังไม่เริ่ม | KF-5 (V2/V3) — backlog, ไม่ block อะไร |
 
 ---
 
@@ -258,5 +279,8 @@ C:\Dev\Asiavoy\
     ├── 05-THAI-MARKET-COMPLIANCE.md
     └── brainstorms\
         ├── 2026-06-12-asiavoy-v2-feature-ideas.md   ← ที่มาของ V2
-        └── 2026-06-12-asiavoy-v3-feature-ideas.md   ← ที่มาของ V3 (AI + Honest Rewards + Community + Trip Builder)
+        ├── 2026-06-12-asiavoy-v3-feature-ideas.md   ← ที่มาของ V3 (AI + Honest Rewards + Community + Trip Builder)
+        └── 2026-06-13-asiavoy-killing-features-from-competitive-research.md  ← ที่มาของ V3.1 (Guarantee/escrow + corridor + Travel SOS)
 ```
+
+> หมายเหตุ: งานวิจัยต้นทาง `Asian_OTA_Competitive_Analysis.docx` เป็นไฟล์อัปโหลดของเจ้าของโปรเจกต์ (ไม่ได้ commit ในรีโป) — สาระถูกสรุปไว้ใน brainstorm 2026-06-13

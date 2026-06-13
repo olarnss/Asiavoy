@@ -1,15 +1,17 @@
 ---
-version: 3.0.0
+version: 3.1.0
 status: Draft
-last_updated: 2026-06-12
+last_updated: 2026-06-13
 depends_on: [README.md, 01-PRD.md, 03-ARCHITECTURE.md]
 ---
 
 # 04 — Supplier Integration Spec — Asiavoy
 
-> สี่ส่วน: **Part A** = Adapter Contract (interface ศักดิ์สิทธิ์ที่ supply ทุกแหล่งต้อง implement) · **Part B (V2)** = Direct Supply Onboarding + Supplier Engagement Checklist กลาง · **Part C** = จุดยืนเรื่อง supply ทัวร์ · **Part D (V3)** = จุดยืน supply Transfer/ร้านอาหาร (V2 ของระบบ — D-18)
+> สี่ส่วน: **Part A** = Adapter Contract (interface ศักดิ์สิทธิ์ที่ supply ทุกแหล่งต้อง implement) · **Part B (V2)** = Direct Supply Onboarding + Supplier Engagement Checklist กลาง · **Part C** = จุดยืนเรื่อง supply ทัวร์ · **Part D (V3)** = จุดยืน supply Transfer/ร้านอาหาร (V2 ของระบบ — D-18) · **(V3.1) Part D2** = Travel Essentials (eSIM/transit) + Wellness
 >
 > หลักการจาก ADR-01/D-07: booking module รู้จักแค่ canonical model — **ไม่มีโค้ดส่วนไหนของระบบรู้จัก supplier รายใดเป็นการเฉพาะ** นอกจาก adapter ของรายนั้นเอง
+>
+> **V3.1 (2026-06-13):** B1 เพิ่มเงื่อนไข **settle-on-check-in** (Asiavoy Guarantee — D-21/ADR-22) ในการปิดดีล + welcome kit · B2 commercial checklist เพิ่มข้อ settle timing · Part D2 (eSIM/transit/wellness supply)
 >
 > **V3 (2026-06-12):** B1 เพิ่มขั้น AI-assisted content (Listing Assistant — F-AI-04 ลดเวลางาน content ใน SOP 48 ชม.) · เพิ่ม Part D (transfer/restaurant) · A1 เพิ่ม canonical types ของ vertical ใหม่ (V2)
 
@@ -186,7 +188,7 @@ interface SupplierAdapter {
 
 | ขั้น | งาน | ใคร | เวลา |
 |------|------|------|------|
-| 1 | BD ปิดดีล: เงื่อนไข net rate, ประเภทห้อง/ทัวร์, นโยบายยกเลิก, เครดิตเทอม — สัญญามาตรฐาน | BD | วันที่ 0 |
+| 1 | BD ปิดดีล: เงื่อนไข net rate, ประเภทห้อง/ทัวร์, นโยบายยกเลิก, เครดิตเทอม, **(V3.1) เงื่อนไข settle-on-check-in** (Asiavoy Guarantee — D-21): เราจ่าย net rate เมื่อแขกเช็คอินจริง แลกกับการการันตีจ่ายเมื่อแขกมาถึง (โรงแรมเสี่ยง no-show น้อยลง) · ถ้าโรงแรมยืนยันต้องรับล่วงหน้า → บันทึก exception ในสัญญา (A-11) — สัญญามาตรฐาน | BD | วันที่ 0 |
 | 2 | เก็บข้อมูล: รูป (≥ 10 รูป/property), ข้อมูลห้อง/รอบ, facility, นโยบาย, เลขใบอนุญาต (operator — C-LIC-05), ข้อมูลธนาคาร | BD + supplier | วันที่ 0–1 |
 | 3 | Key เข้าระบบผ่าน F-ADM-07 (โครงสร้าง canonical ตาม A1) — **V3: Listing Assistant (F-AI-04) gen draft คำบรรยายทุกภาษาที่เปิดจาก structured facts + รูป → ทีม content ตรวจ/แก้ → คิว review F-ADM-06 (C-AI-05)** — เวลางานเขียน content ลดจากชั่วโมงเหลือนาที | ทีม content (+AI) | วันที่ 1 |
 | 4 | QA: ตรวจราคา/นโยบาย render ถูกทุกภาษา, test booking + ยกเลิก, เช็คเบอร์โรงแรมรับสายจริง · **V3: เช็คว่า Voy ตอบคำถามนโยบายของ property นี้ตรงกับข้อมูลที่ key (sample 5 คำถาม)** | ทีม ops | วันที่ 2 |
@@ -216,7 +218,7 @@ V1 ของเอกสารนี้วาง Xcaliber (The Direct Booking Co
 
 **Commercial**
 - [ ] โมเดลราคา: Net rate หรือ commission? (กระทบ `ratesAreNet` + OQ-05)
-- [ ] เงื่อนไขชำระ: prepay / credit line? รอบ settlement?
+- [ ] เงื่อนไขชำระ: prepay / credit line? รอบ settlement? **(V3.1) ยอมรับ settle-on-check-in ไหม (D-21/ADR-22)** — ถ้าไม่ ต้องบันทึก exception + ประเมินความเสี่ยงเงินทุนหมุนเวียน (A-11)
 - [ ] Rate parity บังคับไหม? (→ BR-MKP-04)
 - [ ] Allotment เฉพาะของเราได้ไหม?
 - [ ] โรงแรม opt-in รายแห่ง หรือเปิดทั้ง network?
@@ -284,3 +286,23 @@ V1 ของเอกสารนี้วาง Xcaliber (The Direct Booking Co
 1. Trip Plan (F-TRP-01) มี attach rate วัดได้ — ผู้ใช้ประกอบทริป > 1 ชิ้นจริง
 2. OQ-15 ได้คำตอบ (transport licensing + ความรับผิดแพลตฟอร์ม)
 3. นำร่อง: transfer 5 routes (สนามบิน↔เมือง ในภูเก็ต/เชียงใหม่) + ร้านอาหาร 8-10 แห่ง — เล็กพอที่ ops คุมคุณภาพได้
+
+---
+
+# Part D2 — Travel Essentials & Wellness Supply (V3.1 — จากงานวิจัยคู่แข่ง)
+
+> เพิ่ม supply 2 กลุ่มที่งานวิจัยชี้เป็น hook product มาร์จิ้นสูง — เข้าระบบผ่าน canonical model + F-ADM-07 เดิม (ADR-21)
+
+## D2-1. Travel Essentials (eSIM + Transit card — F-TRP-05)
+
+- **eSIM:** partner ผู้ให้บริการ eSIM ไทย (AIS/dtac หรือ aggregator) — ขายเป็น voucher QR ที่ลูกค้าสแกนเปิดใช้เอง · ไม่มี allotment (digital fulfillment) · instant
+- **บัตรคมนาคม (BTS Rabbit/MRT):** รับบัตรจริงที่จุดรับ (สนามบิน) หรือ voucher แลก · canonical = product type "utility" (instant, มี fulfillment instruction)
+- **จุดขาย:** add-on opt-in ใน Trip Plan/หลังจอง (F-TRP-05) — ไม่ pre-tick · มาร์จิ้นสูง + ดึงลูกค้าเข้า ecosystem ตั้งแต่ก่อนเดินทาง · ราคา THB (ไม่มี FX)
+- **Onboarding:** เบากว่า hotel/tour — เป็นสัญญา distribution กับ partner รายเดียวต่อประเภท (ไม่ใช่ direct ทีละราย)
+
+## D2-2. Wellness/Medical (KF-5 — backlog V2/V3)
+
+- **Supply:** สปาการแพทย์/คลินิก/รพ. ที่**มีใบอนุญาตสถานพยาบาลถูกต้อง** (C-MED-01) — เราเป็นช่องทางจอง partner รับรองเท่านั้น ไม่ให้คำแนะนำทางการแพทย์
+- **หน่วยขาย:** appointment/แพ็กเกจ (Session pattern + allotment ภายใน เหมือน tour/restaurant)
+- **gate ก่อน BD จริง:** OQ-20 (กฎหมายตัวกลางบริการการแพทย์ + เกณฑ์รับรอง partner) · ข้อมูลสุขภาพ = sensitive PDPA (consent แยก)
+- **เหตุผล:** วิจัยชี้ margin สูง (CAGR 19%) + ตรงนโยบาย Value-over-Volume + วีซ่า DTV long-stay — แต่ scope/compliance หนัก จึงเป็น backlog ไม่ใช่ MVP

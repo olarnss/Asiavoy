@@ -1,15 +1,17 @@
 ---
-version: 3.0.0
+version: 3.1.0
 status: Draft
-last_updated: 2026-06-12
+last_updated: 2026-06-13
 depends_on: [README.md, 01-PRD.md, 02-UX-STRATEGY.md, 05-THAI-MARKET-COMPLIANCE.md]
 ---
 
 # 03 — System Architecture — Asiavoy
 
-> HOW ของแพลตฟอร์ม — ทุกการตัดสินใจสำคัญเขียนเป็น ADR (§17) · Adapter contract ฉบับเต็มอยู่ [doc 04](04-SUPPLIER-INTEGRATION.md) · คุณภาพที่ขับการออกแบบ: **supplier-agnostic, money-safe, cost-conscious, AI-implementable** + (V2) **multi-language-by-data, channel-ready** + (V3) **AI-native-but-grounded, reward-safe, mobile-ready**
+> HOW ของแพลตฟอร์ม — ทุกการตัดสินใจสำคัญเขียนเป็น ADR (§17) · Adapter contract ฉบับเต็มอยู่ [doc 04](04-SUPPLIER-INTEGRATION.md) · คุณภาพที่ขับการออกแบบ: **supplier-agnostic, money-safe, cost-conscious, AI-implementable** + (V2) **multi-language-by-data, channel-ready** + (V3) **AI-native-but-grounded, reward-safe, mobile-ready** + (V3.1) **funds-safe-until-served, corridor-payment-ready**
 >
 > **V3 (2026-06-12):** เพิ่ม modules `assistant`/`loyalty`/`community`/`trip` + §16 AI Architecture + ADR-17..21 (D-15..D-20) · ERD เพิ่ม 13 ตาราง · workers เพิ่ม 7 ตัว · adversarial scenarios เพิ่มเป็น 18 ข้อ
+>
+> **V3.1 (2026-06-13 — จากงานวิจัยคู่แข่ง):** เพิ่ม ADR-22 (settle-on-check-in / Asiavoy Guarantee — D-21) + ADR-23 (Local QR payment rails / corridor — D-22) · §5 saga เพิ่ม settlement sub-states · §11 partial refund + delayed capture · ERD เพิ่ม 3 ตาราง (settlements, checkin_verifications, disruption_cases) · workers เพิ่ม 3 ตัว · adversarial เพิ่มเป็น 21 ข้อ · Travel SOS (F-AI-08) ใน assistant module (D-23)
 
 ---
 
@@ -103,8 +105,8 @@ flowchart TB
 | `search` | autocomplete, ผลค้นหา, sync Meilisearch | (อ่านอย่างเดียว + index) | F-CORE-01..03 |
 | `catalog` | content โรงแรม/ทัวร์/destination (+transfer/restaurant V2), override, translation pipeline, SEO pages | properties, room_types, rate_plans, tour_products, tour_sessions, **transfer_products, restaurant_products (V2)**, destinations, content_overrides, content_translations, locale_aliases | F-HTL-01, F-TUR-01, F-TRP-03/04 (content), F-CORE-13/16, F-ADM-06/07 |
 | `pricing` | markup engine, season, VAT mode, quote pricing, all-in sell price | markup_rules, seasons, rate_snapshots | F-CORE-04, BR-MKP, F-ADM-01 |
-| `booking` | state machine, saga, quotes, allotment, reviews gate | bookings, booking_items, booking_guests, booking_state_transitions, quotes, allotments, allotment_holds, reviews | F-CORE-05/06/08/09/14/17, BR-ALT, BR-CXL, BR-TRP-02/03 |
-| `payment` | PSP abstraction, webhook, refunds, recon | payments, refunds, psp_webhook_events | F-CORE-07, C-PAY |
+| `booking` | state machine, saga, quotes, allotment, reviews gate · **(V3.1) check-in verification + disruption case** | bookings, booking_items, booking_guests, booking_state_transitions, quotes, allotments, allotment_holds, reviews, **checkin_verifications, disruption_cases** | F-CORE-05/06/08/09/14/17, BR-ALT, BR-CXL, BR-TRP-02/03, **F-GRT-02/03/04, BR-GRT** |
+| `payment` | PSP abstraction, webhook, refunds, recon · **(V3.1) settle-on-check-in + partial refund + Local QR rails** | payments, refunds, psp_webhook_events, **settlements** | F-CORE-07, C-PAY, **F-GRT-01, BR-GRT-01** |
 | `supplier-gateway` | adapter ทุกตัว + circuit breaker + health | suppliers, supplier_requests(log) | doc 04 ทั้งฉบับ, F-ADM-02 |
 | `identity` | ลูกค้า auth, admin auth+RBAC, supplier auth (V1), consent | users, admin_users, supplier_users, auth_identities, otp_challenges, consent_logs | F-CORE-10/15, F-ADM-09, F-EXT-01 |
 | `notification` | email/SMS/LINE templates + ส่ง + log | notifications | F-CORE-08/11 |
@@ -113,7 +115,7 @@ flowchart TB
 | `admin` | ops console backend: คิว CONFIRM_FAILED/refund, reports | (อ่าน/สั่งผ่าน service ของ module อื่น) | F-ADM-03/04/08 |
 | `affiliate` | attribution, Affiliate Commission ledger + **Commission Tier (V3)**, payout batch, fraud flags | affiliates, affiliate_links, affiliate_clicks, affiliate_commissions, affiliate_payouts, **affiliate_tier_status (V3)** | F-AFF-01..06, BR-AFF, BR-TIER, F-ADM-12 |
 | `channel` (V1) | Channel Partner: API keys, attribution, ส่วนแบ่ง, webhook, settlement | channel_partners, channel_api_keys, channel_settlements | F-CHN-01..05, BR-CHN |
-| **`assistant` (V3)** | Voy ทุก surface: chat session orchestration, grounding pipeline, tool-use ผ่าน REST /v1, Human Handoff, cost guard, kill switch, knowledge base ของ Support Bot | chat_sessions, chat_messages, ai_tool_invocations, handoff_tickets, ai_knowledge_entries, ai_usage_daily | F-AI-01..07, BR-AI, F-ADM-15 |
+| **`assistant` (V3)** | Voy ทุก surface: chat session orchestration, grounding pipeline, tool-use ผ่าน REST /v1, Human Handoff, cost guard, kill switch, knowledge base ของ Support Bot · **(V3.1) Travel SOS crisis routing (F-AI-08) — สร้าง disruption case ผ่าน booking module + Price Confidence (F-AI-09)** | chat_sessions, chat_messages, ai_tool_invocations, handoff_tickets (+ `severity` crisis), ai_knowledge_entries, ai_usage_daily | F-AI-01..09, BR-AI, F-ADM-15 |
 | **`loyalty` (V3)** | Voy Points ledger (earn/burn/expire/clawback), Travel Stamps, Member Tiers, liability report | points_ledger, stamp_catalog, user_stamps, member_tier_status, tier_rules, loyalty_campaigns | F-LOY-01..05, BR-PTS, F-ADM-13 |
 | **`community` (V3 — เปิด V2)** | Travel Feed: posts/likes/comments/follows, share card render, report + moderation pipeline | community_posts, post_media, post_likes, post_comments, follows, post_reports, moderation_queue | F-COM-01..05, BR-COM, F-ADM-14 |
 | **`trip` (V3 — เปิด V1)** | Trip Plan CRUD + share token + จองทั้งชุด (ประสาน booking module quote หลายชิ้น) | trip_plans, trip_plan_items | F-TRP-01..04, BR-TRP |
@@ -167,6 +169,10 @@ stateDiagram-v2
 
 **V3 — Trip Plan หลาย item (BR-TRP-03):** state machine นี้ทำงาน*ราย Booking Item* เมื่อ booking มาจาก Trip Plan — item หนึ่ง CONFIRM_FAILED ถาวร = refund เฉพาะ item นั้น (partial refund บน payment เดียว) item อื่นเดินต่อ · invariant #1 ขยายเป็น "ทุก item ที่เงินถูก capture ต้องมี supplier confirmation หรือ refund record ของ item นั้น"
 
+**V3.1 — Settle-on-Check-in / Asiavoy Guarantee (ADR-22):** หลัง `CONFIRMED`/`VOUCHERED` มี **settlement sub-track แยกจาก booking state** (ไม่ปนกับ saga ของลูกค้า): `FUNDS_HELD` → (Check-in Verification สำเร็จ F-GRT-02) → `SETTLE_DUE` → (worker `settle-on-checkin`) → `SETTLED` · ระหว่าง `FUNDS_HELD` ถ้าเกิด **Disruption** (เปิด `disruption_cases`) → resolve เป็น refund/rebook ได้**ฝ่ายเดียว**เพราะยังไม่ `SETTLED` (BR-GRT-02) — ต่างจาก refund หลัง settle ที่ต้องดึงเงินคืนจาก supplier · **method-dependent:** บัตร `FUNDS_HELD` = authorized (capture ตอน check-in); PromptPay `FUNDS_HELD` = เงินใน merchant account เรา (ปล่อยตอน check-in) · MVP: ข้าม sub-track นี้ (settle ตามรอบเดิม) จนเปิด F-GRT (OQ-18) — แต่ `checkin_verifications` เก็บได้ตั้งแต่แรกเพื่อไม่ retrofit
+
+**Invariant เพิ่ม (V3.1):** 7. **ห้าม settle ให้ supplier ก่อน Check-in Verification** (ยกเว้น exception ในสัญญา + ledger) — recon job เช็คทุกชั่วโมง: `settlements` ที่ `SETTLED` ต้องมี `checkin_verifications` ผูก (หรือ exception flag) มิฉะนั้น business alert
+
 **Invariants (ทุกตัวมี test):**
 1. ห้ามมี booking/booking item ที่เงินถูก capture แต่ไม่มีทั้ง supplier confirmation และ refund record (recon job ทุกชั่วโมง)
 2. ทุก transition เขียน `booking_state_transitions` — append-only (NFR-08)
@@ -175,7 +181,7 @@ stateDiagram-v2
 5. Voucher ออกได้จากสถานะ CONFIRMED ขึ้นไปเท่านั้น
 6. **(V3)** Points/Affiliate Commission accrue ได้จาก COMPLETED เท่านั้น และทุกการเปลี่ยนยอดต้องมี ledger entry (BR-PTS-08/BR-AFF-06)
 
-**Worker (BullMQ):** `confirm-booking`, `confirm-sla-watchdog`, `issue-voucher`, `send-notification`, `process-psp-webhook`, `release-expired-holds`, `sync-search-index`, `reconciliation`, `accrue-affiliate-commission`, `affiliate-payout-batch`, (V1) `translate-content`, (V1) `channel-webhook-dispatch`, (V1) `channel-settlement-batch` · **V3 ใหม่:** `accrue-points` + `clawback-points` (ฟัง COMPLETED/CANCELLED/REFUNDED ผ่าน outbox — BR-PTS-02/06), `expire-points` (รายวัน: FIFO expiry + enqueue แจ้งเตือนล่วงหน้า 30 วัน — BR-PTS-04), `recompute-tiers` (รายวัน: Member Tier + Commission Tier — BR-TIER-02), `award-stamps` (ฟัง COMPLETED — F-LOY-02), (V2) `moderate-content` (AI pre-screen → moderation_queue — F-AI-07), `ai-usage-rollup` (รายชั่วโมง: token cost → `ai_usage_daily` + cost guard check — BR-AI-06), `chat-retention` (รายวัน: ลบ/anonymize chat log ตาม C-AI-02)
+**Worker (BullMQ):** `confirm-booking`, `confirm-sla-watchdog`, `issue-voucher`, `send-notification`, `process-psp-webhook`, `release-expired-holds`, `sync-search-index`, `reconciliation`, `accrue-affiliate-commission`, `affiliate-payout-batch`, (V1) `translate-content`, (V1) `channel-webhook-dispatch`, (V1) `channel-settlement-batch` · **V3 ใหม่:** `accrue-points` + `clawback-points` (ฟัง COMPLETED/CANCELLED/REFUNDED ผ่าน outbox — BR-PTS-02/06), `expire-points` (รายวัน: FIFO expiry + enqueue แจ้งเตือนล่วงหน้า 30 วัน — BR-PTS-04), `recompute-tiers` (รายวัน: Member Tier + Commission Tier — BR-TIER-02), `award-stamps` (ฟัง COMPLETED — F-LOY-02), (V2) `moderate-content` (AI pre-screen → moderation_queue — F-AI-07), `ai-usage-rollup` (รายชั่วโมง: token cost → `ai_usage_daily` + cost guard check — BR-AI-06), `chat-retention` (รายวัน: ลบ/anonymize chat log ตาม C-AI-02) · **V3.1 ใหม่:** `settle-on-checkin` (ฟัง Check-in Verification → capture บัตร/settle PromptPay ให้ supplier — F-GRT-01), `checkin-auto-confirm` (เลยเวลาเช็คเอาท์ + ไม่มี disruption → ยืนยันเช็คอินอัตโนมัติ ปลด settle), `disruption-watchdog` (ฟัง `disruption_cases` เปิด → SLA timer + escalate เข้า Travel SOS/ops, ปิดเคส = refund/rebook + audit — F-GRT-03), `guarantee-recon` (รายชั่วโมง: invariant #7 — `SETTLED` ทุกรายการต้องมี check-in หรือ exception)
 
 ## 6. Rate Caching & Revalidation (ADR-02)
 
@@ -243,6 +249,10 @@ erDiagram
 |--------|----------------------|
 | `bookings` (V3 เพิ่ม) | `trip_plan_id?` (booking จาก Trip Plan), `points_redeemed_satang` (ส่วนลดจากแต้ม — BR-PTS-03) |
 | `booking_items` (V3 เพิ่ม) | `vertical` ขยาย enum: hotel/tour/**transfer/dining** · `item_state` (saga ราย item — BR-TRP-03) · `refunded_satang` (partial refund) |
+| **`settlements` (V3.1)** | `booking_item_id`, `supplier_id`, `amount_satang`, `state` (funds_held/settle_due/settled/refunded), `checkin_verification_id?`, `settled_at?`, `exception_reason?` — **append-only state log; settle ได้เมื่อมี check-in หรือ exception (BR-GRT-01, invariant #7)** · index `(state)` partial `WHERE state='funds_held'` |
+| **`checkin_verifications` (V3.1)** | `booking_item_id`, `method` (supplier_extranet/guest_qr/auto_confirm), `verified_at`, `verified_by` (supplier/guest/system), `geo?`/`device?` (กรณี guest QR) — trigger ปลด settlement (F-GRT-02) |
+| **`disruption_cases` (V3.1)** | `booking_item_id`, `opened_by` (guest/ops/voy-sos), `category` (not_found/not_as_advertised/overbooked/cancelled/other), `evidence` JSONB (รูป/พิกัด/เวลา), `state` (open/resolving/resolved_refund/resolved_rebook/rejected), `sla_due_at`, `resolved_by?`, `resolution` JSONB — ทุก action audit (F-GRT-03, BR-GRT-02/03) · partial index `WHERE state='open'` |
+| `payments` (V3.1 เพิ่ม) | `capture_mode` (immediate/on_checkin — บัตร), `qr_rail?` (promptpay/duitnow/qris/paynow/upi — Local QR, C-PAY-11), `partial_refunds[]` (อ้าง refunds หลายรายการบน charge เดียว — BR-TRP-03/C-PAY-09) |
 | **`points_ledger`** | `user_id`, `entry_type` (earn/redeem/expire/clawback/adjust/restore), `amount` (+/- integer Points), `booking_id?`, `expires_at?` (เฉพาะ earn), `status` (pending/available), `reason?` — **append-only เหมือน affiliate_commissions (ADR-18); balance = SUM ไม่ใช่ field** · index `(user_id, expires_at)` สำหรับ FIFO expiry |
 | **`stamp_catalog`** | `code` (จังหวัด 77 + ประเภทประสบการณ์), `name_i18n`, `artwork_url`, `criteria` JSONB (province/experience_type) |
 | **`user_stamps`** | `user_id`, `stamp_id`, `booking_id` (ที่มาจริงเสมอ — F-LOY-02), `awarded_at` · UNIQUE(user_id, stamp_id) |
@@ -300,6 +310,8 @@ Interface ภายใน `PaymentProvider`: `createCharge(method, amountSatang,
 - ห้ามเชื่อ redirect/return URL เป็นสัญญาณจ่ายสำเร็จ — ความจริงมาจาก webhook + GET charge
 - Reconciliation job รายวัน: settlement ↔ `payments`
 - **(V3) Voy Points = ส่วนลด ไม่ใช่ tender:** ยอด charge ที่ส่ง PSP = ยอดหลังหักแต้มแล้ว · partial refund ราย item (BR-TRP-03) ใช้ `refund(chargeId, amountSatang)` หลายครั้งบน charge เดียว — PSP ที่เลือกต้องรองรับ partial refund (เพิ่มใน OQ-07 checklist)
+- **(V3.1) Settle-on-Check-in / Guarantee (ADR-22):** `PaymentProvider` เพิ่มความสามารถ **delayed capture** — บัตร: `authorize` ตอนจอง, `capture` ตอน Check-in Verification (refundable rate), `void` ฟรีถ้าไม่เช็คอิน · PromptPay: เงินเข้า merchant account ทันที (capture-at-book) → `settlements` คุมจังหวะปล่อยให้ supplier ตอนเช็คอิน (เราจ่าย supplier เองตามรอบ settlement — ไม่ใช่ PSP จ่ายตรง) · Disruption ระหว่าง `funds_held` = `void`(บัตร)/`refund`(PromptPay) ฝ่ายเดียวได้ · **เราไม่เป็น escrow agent — ใช้ delayed-capture ของ PSP ที่มี license + merchant account ของเราเอง (C-PAY-10)** — OQ-18 ยืนยัน PSP รองรับ delayed capture + กฎหมาย
+- **(V3.1) Local QR rails (ADR-23):** เพิ่ม method ใต้ PSP abstraction: DuitNow/QRIS/PayNow/UPI ผ่าน acquirer ไทยที่เป็น scheme member — `parseWebhook` + reconciliation เหมือน PromptPay (push, capture ทันที) · settle THB เสมอ · True Price: แสดงราคา = ชาร์จ ไม่มี markup FX (acquirer แปลงที่อัตราเครือข่าย) · core booking/pricing ไม่เปลี่ยน (method ใหม่ใต้ interface เดิม — เหมือน Alipay+/UnionPay ใน V2)
 
 ## 12. Multi-language & Multi-currency (ADR-06 — V2)
 
@@ -327,7 +339,7 @@ Interface ภายใน `PaymentProvider`: `createCharge(method, amountSatang,
 - **Errors:** Sentry (web + api) — release tagging
 - **Traces:** OpenTelemetry เฉพาะ booking path + **AI tool-use path (message→tools→response)**
 - **Uptime:** `/healthz` + synthetic booking บน staging ทุก 30 นาที
-- **Business Alerts (สำคัญกว่า CPU alert):** ① supplier error rate > 10%/5 นาที ② confirm-failure > 2%/ชม. ③ PSP webhook lag > 5 นาที ④ search p95 > 5s ⑤ refund ค้างเกิน SLA · **V3 เพิ่ม:** ⑥ AI cost รายวัน > budget 80% (BR-AI-06) ⑦ handoff ค้างเกิน SLA (M-18) ⑧ points liability โตผิดปกติ >X%/วัน (BR-PTS-08) ⑨ moderation queue ค้าง > SLA (M-22) — ทุก alert → LINE/Slack ทีม ops
+- **Business Alerts (สำคัญกว่า CPU alert):** ① supplier error rate > 10%/5 นาที ② confirm-failure > 2%/ชม. ③ PSP webhook lag > 5 นาที ④ search p95 > 5s ⑤ refund ค้างเกิน SLA · **V3 เพิ่ม:** ⑥ AI cost รายวัน > budget 80% (BR-AI-06) ⑦ handoff ค้างเกิน SLA (M-18) ⑧ points liability โตผิดปกติ >X%/วัน (BR-PTS-08) ⑨ moderation queue ค้าง > SLA (M-22) · **V3.1 เพิ่ม:** ⑩ disruption case เปิดเกิน SLA / Travel SOS crisis ไม่ถึงคนใน 60 วิ (M-23/M-25) ⑪ `settlements` ละเมิด invariant #7 (settle ก่อน check-in) หรือ funds_held ค้างผิดปกติ (adversarial #20) ⑫ Local QR recon drift (adversarial #21) — ทุก alert → LINE/Slack ทีม ops
 
 ## 15. Security & Compliance Architecture
 
@@ -427,6 +439,8 @@ flowchart LR
 | **ADR-19 (V3)** | **Community/UGC: โพสต์ผูก booking COMPLETED (FK NOT NULL), ลิงก์ internal เท่านั้น, soft-delete + takedown record, moderation pipeline = AI screen (Haiku) → คิวคน → คนตัดสิน เท่านั้น · feed เรียง recency+quality (สูตรเปิดเผย ไม่มี engagement weight)** | D-17 — verified-by-design ทำให้ C-CP-04/C-UGC บังคับโดย schema ไม่ใช่นโยบาย · ความเสี่ยง UGC ผิดกฎหมาย → หลักฐาน/log ตาม พ.ร.บ. คอมฯ (C-UGC-01) |
 | **ADR-20 (V3)** | **Mobile path: Responsive (MVP) → PWA installable + web push (V1) → React Native/Expo `apps/mobile` (V2+) — แชร์ `packages/tokens` (design tokens) + `packages/contracts` (OpenAPI client) · ไม่แชร์ UI code ระหว่าง web/native (คนละ renderer) · ไม่มี mobile-only API/ราคา (NFR-09)** | D-19 — D-03/ADR-08 เตรียมทางไว้แล้ว: backend ไม่เปลี่ยนอะไรเลยเมื่อเพิ่ม client ใหม่ — ความเสี่ยง: ทีมต้องดูแล 2 codebase UI ใน V2+ → ยอมรับเมื่อ retention justify (gate ใน roadmap) |
 | **ADR-21 (V3)** | **Vertical expansion (transfer/restaurant — D-18): เข้า canonical model เป็น product type ใหม่ + Session pattern เดิม (restaurant) / route-based (transfer) ผ่าน DirectInventoryAdapter · `booking_items.vertical` ขยาย enum + saga ราย item (BR-TRP-03) · ขายเฉพาะใน Trip Plan context** | D-18 — D-07 จ่ายผลตอบแทนรอบที่สาม: booking module ไม่รู้ว่ามี vertical ใหม่ · ความเสี่ยง: นิยาม unit ขาย transfer ซับซ้อน → จำกัด scope = private transfer ต่อเที่ยวเท่านั้น |
+| **ADR-22 (V3.1)** | **Asiavoy Guarantee — settle-on-check-in: settlement sub-track แยกจาก booking saga (`funds_held → settle_due → settled`) ปลดเมื่อ Check-in Verification (supplier extranet / guest QR / auto-confirm) · Disruption ระหว่าง held = refund/rebound ฝ่ายเดียว · บัตร delayed-capture, PromptPay hold-in-merchant-account · เราไม่ถือเงินในฐานะ escrow agent — ใช้ PSP license + merchant account เดิม · invariant #7 + `guarantee-recon`** | D-21 แก้ "วังวนคืนเงินสามเส้า" (RP-1/3/5) ที่ราก — ทำได้เพราะ merchant-of-record + direct contract (D-09/D-12) ที่คู่แข่ง reseller ไม่มี · ความเสี่ยง: กระแสเงินสด supplier + กฎหมาย → A-11/OQ-18, exception ต่อรายในสัญญา · ความเสี่ยง false-claim → BR-GRT-03 + หลักฐานบังคับ (adversarial #19) |
+| **ADR-23 (V3.1)** | **Local QR payment rails + corridor (D-22): DuitNow/QRIS/PayNow/UPI เป็น method ใหม่ใต้ `PaymentProvider` abstraction (เหมือน Alipay+/UnionPay V2) ผ่าน acquirer ไทยที่มี license · True Price (ชาร์จ=แสดง, ไม่มี FX markup) · settle THB · corridor = ภาษา+จ่าย local+ตัวกรองวัฒนธรรม — มาเลย์/อินเดียขึ้นคู่จีนตามข้อมูลตลาด** | D-22 แก้ FX แฝง (RP-4) + อ่านตลาดใหม่ (มาเลย์ #1, อินเดียโตเร็ว, จีนลด 34%) — ADR-04 PSP abstraction + ADR-06 THB-only ledger จ่ายผลตอบแทน: เพิ่ม method ไม่แตะ core · ความเสี่ยง: acquirer รองรับ rail ไหม → A-12/OQ-19 (corridor เปิดด้วยบัตรก่อนได้) |
 
 ## 18. Adversarial Scenarios (18 สถานการณ์ — ทุกข้อต้องมี test ก่อน launch)
 
@@ -450,3 +464,6 @@ flowchart LR
 | **16 (V3)** | **Points fraud: จองเพื่อ earn → redeem แต้ม → ยกเลิก booking ที่ earn** | earn เป็น pending จนกว่า COMPLETED (BR-PTS-02) — ยกเลิกก่อน = clawback อัตโนมัติ · กรณี earn แล้ว COMPLETED แล้ว refund ภายหลัง (นอกรอบ) → clawback ติดลบหักจาก earn ถัดไป + flag pattern ถี่ (เหมือน #11) · redeem แล้ว refund → คืน points ไม่คืนเงินส่วนแต้ม (BR-PTS-06) | ADR-18 |
 | **17 (V3)** | **UGC abuse: spam/phishing/รูปไม่เหมาะสมใน feed** | ลิงก์ external เป็นไปไม่ได้โดยโครงสร้าง (BR-COM-03) · โพสต์แรก pre-moderation + AI screen + report ≥ 3 = ซ่อนอัตโนมัติ → คิวคน (BR-COM-04) · rate limit โพสต์/comment ต่อ user · หลักฐาน takedown เก็บตาม C-UGC-01 | ADR-19 |
 | **18 (V3)** | **AI cost runaway (bot spam แชท / loop)** | rate limit ต่อ user+IP บน chat endpoints · เพดาน token/session + รายวัน → degrade ตามลำดับ (BR-AI-06) · guest จำกัดกว่า member · alert ⑥ — funnel หลักไม่กระทบเพราะ AI เป็น additive layer (NFR-10) | §16.3, ADR-17 |
+| **19 (V3.1)** | **False disruption claim / false check-in** — ลูกค้าเคลม "ห้องไม่ตรงปก/หาการจองไม่เจอ" เท็จเพื่อเอาเงินคืน · หรือ supplier mark check-in เท็จเพื่อให้ปลดเงินเร็ว | disruption ต้องมีหลักฐาน (รูป/พิกัด/เวลา — BR-GRT-03) · pattern เคลมซ้ำ → flag + คิวตรวจ · check-in 2 ทาง (supplier + guest QR) cross-check; auto-confirm มี window + ลูกค้า dispute ได้ · supplier disrupt บ่อยผิดปกติ → review direct contract · ทุก resolution audit (ฝ่ายเดียวได้แต่ตามรอยได้) | ADR-22, BR-GRT-03 |
+| **20 (V3.1)** | **Settle ก่อน check-in / เงินค้างกับเรานานผิดปกติ** — bug ปล่อยเงินก่อนเช็คอิน หรือ funds_held ค้างไม่ปลดทำให้ supplier ไม่ได้เงิน | invariant #7 + `guarantee-recon` รายชั่วโมง: `SETTLED` ต้องมี check-in/exception · `funds_held` เกิน SLA → alert + auto-confirm window กัน supplier เสียเงิน · exception ต่อรายต้องมีในสัญญา + ledger | §5, ADR-22 |
+| **21 (V3.1)** | **Local QR reconciliation drift / FX mismatch** — ยอดที่ acquirer settle (THB) ≠ ยอดที่ลูกค้าจ่าย QR ข้ามพรมแดน เพราะอัตราเครือข่าย · หรือ webhook QR ซ้ำ/สลับลำดับ | recon job เทียบ acquirer settlement ↔ `payments` ทุกวัน (เหมือน C-PAY-07) — ส่วนต่างเข้า ops · True Price: เรา quote THB ที่ค่าธรรมเนียม acquirer คงที่ ความเสี่ยง FX อยู่ฝั่ง acquirer (สัญญา) ไม่ผลักลูกค้า · webhook UNIQUE event id + idempotent เหมือน PromptPay | §11, ADR-23, C-PAY-11 |

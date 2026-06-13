@@ -1,7 +1,7 @@
 ---
-version: 3.0.0
+version: 3.1.0
 status: Draft
-last_updated: 2026-06-12
+last_updated: 2026-06-13
 depends_on: [README.md, 01-PRD.md]
 ---
 
@@ -10,6 +10,8 @@ depends_on: [README.md, 01-PRD.md]
 > HOW-IT-FEELS ของแพลตฟอร์ม: หลักการออกแบบ, design system foundation, user flows พร้อม error states, สเปกหน้าจอ, กฎ microcopy, performance/SEO budgets และเส้นทางสู่ mobile app — เป้าหมายเดียว: **"ดีกว่า Trip.com" ต้องพิสูจน์ได้ ไม่ใช่ความรู้สึก**
 >
 > **V3 (2026-06-12):** เพิ่ม UX-PR-09..11 (AI/Rewards/Community) · §1.1 Design System Foundation (tokens/typography/สี) · flows ใหม่: Voy chat + Human Handoff, Points earn/burn, Creator 1-click, Trip Plan · §7 ยกเครื่องเป็น Performance budgets (7.1) + SEO architecture (7.2) + Mobile app path (7.3) · component ใหม่ ~22 ตัว — รองรับ D-15..D-20
+>
+> **V3.1 (2026-06-13 — จากงานวิจัยคู่แข่ง):** เพิ่ม UX-PR-12 (Guarantee มองเห็นได้) · flows ใหม่: Check-in + Disruption (§3.11), Travel SOS (§3.12), Local QR (§3.13) · error states + components สำหรับ F-GRT/F-AI-08/Local QR — รองรับ D-21/D-22/D-23
 >
 > ตาราง Pain → Fix ฉบับเต็มอยู่ที่ [PRD §3](01-PRD.md#3-competitive-pain-point-analysis) (single source) — เอกสารนี้แปลง pain เป็น**กฎ UI ที่บังคับใช้ได้**
 
@@ -30,6 +32,7 @@ depends_on: [README.md, 01-PRD.md]
 | **UX-PR-09 (V3)** | **AI โปร่งใส และมีทางถึงคนเสมอ** | ทุก surface ของ Voy มี `AIBadge` ("Voy · AI ผู้ช่วย") · ปุ่ม `HandoffButton` ("คุยกับคน") มองเห็นได้ตลอด ≤ 1 แตะ · คำตอบนโยบาย/ราคา render ผ่าน component กลาง (`PolicyCard`/`PriceTag`) ไม่ใช่ plain text จากโมเดล · AI ล่ม = funnel ปกติทำงาน 100% (NFR-10) | P-13, P-22 |
 | **UX-PR-10 (V3)** | **ทุก reward แสดงมูลค่าบาทจริง กติกาสั้น** | Points แสดงคู่มูลค่าบาทเสมอ ("450 Points = ฿450") ผ่าน `PointsBalance`/`EarnPreview` เท่านั้น · กติกาแต่ละ mechanic ≤ 5 bullet บนหน้าเดียว · ไม่มี progress bar/ภารกิจที่ผลักให้ซื้อ · loyalty UI อยู่ในพื้นที่ member — ห้ามแทรก funnel นอก slot ที่กำหนด | P-08, P-23 |
 | **UX-PR-11 (V3)** | **Community = ของจริงเท่านั้น** | ทุกโพสต์มี badge "เดินทางจริง {เดือน ปี}" จาก booking — ไม่มีทาง render โพสต์ที่ไม่มี booking ผูก · ลิงก์รับค่าแนะนำติดป้ายอัตโนมัติ · ตัวเลข like/comment เป็นของจริง ไม่มี seed | P-07, P-24 |
+| **UX-PR-12 (V3.1)** | **เงินปลอดภัยจนได้ใช้บริการจริง — และมองเห็นได้** | จุดราคา/checkout/voucher แสดง `GuaranteeBadge` (เงินปลอดภัยจนเช็คอิน + คืน/จองใหม่เมื่อมีปัญหา) ผ่าน component กลาง · ปุ่ม **SOS** มองเห็นในหน้า booking/voucher ระหว่างเดินทาง · เมื่อเกิด disruption ทุก state มี action ที่พาไปต่อ (ห้ามจบที่ "ติดต่อ supplier เอง") · ถ้อยคำห้ามใช้ "ประกัน/insurance" (BR-GRT-04) | RP-1, RP-5 |
 
 ## 1.1 Design System Foundation (V3 ใหม่)
 
@@ -161,6 +164,10 @@ flowchart TD
 | **(V3) Points จะหมดอายุระหว่าง pending booking** | แจ้งใน checkout ว่าแต้มล็อตไหนจะถูกใช้ (FIFO) — ไม่มี surprise |
 | **(V3) Trip Plan: บางชิ้น sold-out ตอน quote รวม** | กระดานไฮไลต์ชิ้นที่หลุด + ตัวเลือก: หาตัวแทน (ใกล้เคียง 3 ชิ้น) / ตัดออก / ยกเลิกทั้งหมด — ราคารวมอัปเดตสด (BR-TRP-02) |
 | **(V3) โพสต์ถูกซ่อน/ถูก report** | เจ้าของเห็นสถานะ + เหตุผลหมวด + ช่องทางอุทธรณ์ — ไม่หายเงียบ |
+| **(V3.1) โรงแรมหาการจองไม่เจอ/ห้องไม่ตรงปก หน้างาน** | ปุ่ม "แจ้งปัญหา/SOS" ในหน้า voucher → `DisruptionReport` (ถ่ายรูป/พิกัด) → Voy crisis → คนจริง <60 วิ + คืนเงิน/จองใหม่ทันที (F-GRT-03/F-AI-08) — **ไม่บอกให้ลูกค้าไปคุยกับโรงแรมเอง** |
+| **(V3.1) เช็คอินสำเร็จ** | สแกน QR ที่ property หรือ supplier ยืนยัน → voucher เปลี่ยนเป็น "เช็คอินแล้ว" + แจ้งว่าเงินถูกปล่อยให้ที่พัก (โปร่งใส) |
+| **(V3.1) Local QR หมดอายุ/จ่ายผ่านเครือข่ายต่างประเทศ** | สร้าง QR ใหม่ 1 คลิก · แสดงยอด THB ชัดเจน + ป้าย "ไม่มีค่าแปลงสกุล" (True Price) — ถ้า rail ใดล่ม fallback เป็นบัตร/PromptPay |
+| **(V3.1) Disruption ระหว่างปิดเคส (รอ ops)** | แสดง timeline เคส + SLA + ตัวเลือกชั่วคราว (จองที่ใหม่ทันที / รอคืนเงิน) — ไม่ทิ้งลูกค้าค้าง |
 
 ### 3.6 Flow นักท่องเที่ยวต่างชาติ — corridor (V2, persona Wei)
 
@@ -201,6 +208,30 @@ flowchart TD
 ### 3.10 Flow แชร์ + Community (V1 Share Card → V2 Feed)
 
 จาก voucher/Stamp/Trip Plan → ปุ่มแชร์ → `ShareCardGenerator`: เลือก layout (รูปเด่น/แสตมป์/แผนทริป) → ได้รูปการ์ด + ลิงก์ (creator = ติด ref + ป้าย disclosure) → แชร์ออก LINE/IG/TikTok · **V2:** ปุ่ม "โพสต์ลง Community" จาก trip ที่ COMPLETED → composer: รูป ≤ 10 + ข้อความ + tag product จากทริปตัวเอง → โพสต์แรกแจ้ง "รอตรวจก่อนเผยแพร่ ({SLA})" → เผยแพร่ → like/comment/follow → report flow ตาม F-COM-04
+
+### 3.11 Flow Asiavoy Guarantee — เช็คอิน + Disruption (V3.1)
+
+```mermaid
+flowchart TD
+    PAY[จ่ายเงิน — เงินถูกถือ FUNDS_HELD] --> ARV[ถึงที่พัก/จุดบริการ]
+    ARV --> CK{เช็คอินสำเร็จ?}
+    CK -- ใช่ (supplier ยืนยัน/สแกน QR) --> OK[Voucher: ✓ เช็คอินแล้ว<br/>เงินถูกปล่อยให้ที่พัก โปร่งใส]
+    CK -- ปัญหา (หาการจองไม่เจอ/ห้องไม่ตรงปก) --> RPT[ปุ่ม 'แจ้งปัญหา' บน voucher<br/>DisruptionReport: ถ่ายรูป+พิกัด]
+    RPT --> SOS[Voy crisis → Travel SOS<br/>คนจริง <60 วิ ในภาษาลูกค้า]
+    SOS --> RES{ทางออก}
+    RES -- จองที่ใหม่ระดับเดียวกัน --> NEW[ยืนยันที่ใหม่ทันที<br/>เราจัดการ — ลูกค้าไม่ต้องคุย supplier เอง]
+    RES -- คืนเงินเต็ม --> RF[คืนเงินทันที เพราะเงินยังอยู่กับเรา<br/>+ คืน Points ถ้าใช้]
+```
+
+**กฎ:** ระหว่าง disruption ลูกค้าเห็น "เรากำลังจัดการให้" + ตัวเลือกที่พาไปต่อเสมอ — **ห้ามให้ลูกค้าไปตามเรื่องกับ supplier เอง** (นี่คือ anti-RP-1 ตัวจริง) · เงินถูกปล่อยให้ที่พักก็ต่อเมื่อเช็คอินจริง และระบบสื่อสารเรื่องนี้ตรงไปตรงมา (สร้างความเชื่อใจ)
+
+### 3.12 Flow Travel SOS (V3.1)
+
+ปุ่ม **SOS** ตรึงในหน้า booking/voucher ระหว่างเดินทาง (ไม่ใช่ซ่อนใน help) → กด → Voy ถามสั้นๆ ว่าเรื่องอะไร → ถ้าเข้าเกณฑ์ crisis (เช็คอินไม่ได้/ตกค้าง/ความปลอดภัย) → **ข้าม bot loop ทันที** เชื่อมคนจริงในภาษา corridor < 60 วินาที พร้อม context ครบ (booking + ตำแหน่ง) → คนมีอำนาจคืนเงิน/จองใหม่เลย · นอกเวลาทำการ corridor: แจ้งเวลาคาด + ช่องทางฉุกเฉิน (ไม่หลอกว่ามีคนตอบทันที)
+
+### 3.13 Flow Local QR — Pay Like a Local (V3.1)
+
+ลูกค้า corridor มาเลย์/อินเดีย/จีน เห็นวิธีจ่ายของบ้านตัวเอง (DuitNow/UPI/Alipay+) ใน `PaymentMethodSelector` → เลือก → `LocalQRPay`: QR + **ยอด THB ชัดเจน + ป้าย "ราคานี้คือราคาที่จ่าย ไม่มีค่าแปลงสกุล"** (True Price — แก้ RP-4) → สแกนด้วยแอปธนาคารบ้านตัวเอง → auto-detect จ่ายสำเร็จ (เหมือน PromptPay) · ไม่มีค่าธรรมเนียม/อัตราโผล่หน้าสุดท้าย
 
 ## 4. Page-Level Wireframe Specs (text anatomy, มือถือ 390px ก่อน)
 
@@ -249,6 +280,8 @@ flowchart TD
 | Sort โปร่งใส | ป้าย "เรียงตามความคุ้มค่า" กดดูคำอธิบายสูตรได้ (P-12) · เกณฑ์เรียง feed ก็เปิดเผยเช่นกัน (F-COM-02) |
 | **AI โปร่งใส (V3)** | ทุกคำตอบของ Voy มาจากระบบจริง — footer แชทอธิบายแหล่งข้อมูล + ลิงก์นโยบาย AI (C-AI-01) · เนื้อหาที่ AI สร้าง (summary/listing) ติดป้ายเสมอ (C-AI-05) |
 | **Rewards โปร่งใส (V3)** | กติกา points/tier/stamps ทั้งหมดอยู่หน้า `/policy/rewards` เดียว อ่านจบ < 1 นาที · เปลี่ยนกติกาแจ้งล่วงหน้า ≥ 30 วัน (BR-PTS-04) |
+| **Asiavoy Guarantee (V3.1)** | `GuaranteeBadge` ที่ product/checkout/voucher: "เงินของคุณปลอดภัยจนกว่าจะเช็คอิน — มีปัญหาเราคืนเงิน/จองใหม่ให้ทันที" + ลิงก์อธิบายเป็นภาษาคน · **ไม่ใช้คำว่า "ประกัน"** (BR-GRT-04) — เป็นคำสัญญาบริการที่วัดได้ (M-23) |
+| **True Price (V3.1)** | จุดจ่ายเงินที่เป็น Local QR ติดป้าย "ราคานี้คือราคาที่จ่าย ไม่มีค่าแปลงสกุล" — แก้ RP-4 ตรงๆ |
 | Trust strip | Footer ทุกหน้า: เลขใบอนุญาตนำเที่ยว + DBD Registered + ช่องทางติดต่อจริง (C-LIC-03, C-REG-02) |
 | สัญญาที่วัดได้ | หน้า "ทำไมต้องเรา": แสดง M-05/M-06/M-07 ตัวจริง (เมื่อมีข้อมูลพอ) |
 
@@ -314,5 +347,6 @@ Contrast ≥ 4.5:1 (เช็คกับฟอนต์ไทยจริง) �
 | **Community (V3 — V2 ระบบ)** | `PostComposer` (จาก trip COMPLETED), `FeedCard` (+badge เดินทางจริง), `VerifiedTripBadge`, `LikeButton`, `CommentThread`, `FollowButton`, `ReportSheet`, `DisclosureTag` ("ลิงก์รับค่าแนะนำ"), `ShareCardGenerator`, `CreatorProfileHeader` |
 | **Trip Builder (V3 — V1 ระบบ)** | `TripPlanBoard` (ลาก-วาง), `TripItemCard` (ต่อ vertical), `TripTotalBar` (ราคารวม + timestamp), `TripMapOverview`, `TripShareSheet`, `PartialSoldoutResolver` (BR-TRP-02) |
 | **Admin เพิ่ม (V3)** | `ModerationQueueTable`, `AICostDashboard`, `HandoffQueuePanel`, `PointsLiabilityReport`, `KillSwitchToggle` |
+| **Guarantee & Payment (V3.1)** | `GuaranteeBadge` (เงินปลอดภัยจนเช็คอิน — ห้ามคำว่า "ประกัน"), `CheckInScan` (QR ที่ property), `DisruptionReport` (ถ่ายรูป+พิกัด), `DisruptionTimeline`, `SOSButton` (ตรึงบน voucher), `CrisisBanner`, `LocalQRPay` (+ป้าย True Price), `PaymentMethodSelector` ขยาย corridor methods · **Admin:** `SettlementBoard` (funds_held/settled), `DisruptionQueuePanel` (+อำนาจ refund/rebook), `GuaranteeReconReport` |
 
 > การ implement design system + visual design จริง = งาน Phase 1 (หลังเอกสารชุดนี้ approve) — แนะนำเริ่มจาก token file + clickable HTML mockup ของ 6 หน้า core (หน้าแรก, ผลค้นหา, hotel detail, checkout, voucher, Voy panel) ก่อน commit Figma/โค้ดจริง
